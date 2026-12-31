@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Farmanobre Farmácia — Saúde, Cuidado e Entrega Rápida</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              red: '#C81E1E',
+              redDark: '#9B1C1C',
+              redLight: '#FEF2F2',
+              gold: '#F59E0B',
+              goldDark: '#D97706',
+              goldLight: '#FFFBEB',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Ocultar scrollbar nas categorias horizontais */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Animações suaves para o drawer e toasts */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up { animation: fadeInUp 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-white text-slate-800 antialiased selection:bg-brand-red selection:text-white">
+
+  <!-- Barra Superior de Avisos -->
+  <div class="bg-brand-redDark text-white text-xs sm:text-sm py-2 px-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-center">
+      <p class="font-medium flex items-center gap-1.5">
+        <span class="inline-block w-2 h-2 rounded-full bg-brand-gold animate-pulse"></span>
+        Entrega rápida no seu bairro em até <strong>40 minutos</strong>!
+      </p>
+      <p class="text-red-100 hidden sm:block">
+        Genéricos com até <span class="text-brand-gold font-bold">60% OFF</span> • Pix, Cartão e Dinheiro
+      </p>
+    </div>
+  </div>
+
+  <!-- Header Fixo -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex items-center justify-between gap-3 sm:gap-6">
+        
+        <!-- Logo Farmanobre Farmácia -->
+        <a href="#topo" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-red to-brand-redDark flex items-center justify-center shadow-md shadow-red-200 group-hover:scale-105 transition-transform">
+            <!-- Ícone Cruz + Coração Estilizado -->
+            <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M20 34C20 34 6 25.4 6 15.6C6 10.7 9.8 7 14.5 7C17.2 7 19 8.4 20 10.2C21 8.4 22.8 7 25.5 7C30.2 7 34 10.7 34 15.6C34 25.4 20 34 20 34Z" fill="#F59E0B" fill-opacity="0.22" stroke="#FBBF24" stroke-width="2"/>
+              <path d="M17.5 13H22.5V17.5H27V22.5H22.5V27H17.5V22.5H13V17.5H17.5V13Z" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <div class="flex items-center gap-1">
+              <span class="text-xl sm:text-2xl font-black tracking-tight text-brand-red">Farma<span class="text-brand-goldDark">nobre</span></span>
+            </div>
+            <span class="block text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Farmácia</span>
+          </div>
+        </a>
+
+        <!-- Barra de Busca Desktop -->
+        <div class="hidden md:flex flex-1 max-w-xl relative">
+          <input
+            type="text"
+            id="searchInputDesktop"
+            placeholder="Busque por medicamentos, genéricos, vitaminas..."
+            class="w-full pl-11 pr-10 py-2.5 rounded-full bg-slate-100 border border-transparent focus:bg-white focus:border-brand-red focus:ring-2 focus:ring-red-100 outline-none text-sm transition-all"
+          />
+          <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <button id="clearSearchDesktop" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand-red p-1" title="Limpar busca">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Ações do Header -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Botão WhatsApp -->
+          <a
+            href="#"
+            id="headerWhatsappBtn"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-all active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.33-1.66a11.84 11.84 0 005.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.79h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.86 9.86 0 01-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 012.9 7c0 5.45-4.44 9.88-9.89 9.88zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/>
+            </svg>
+            <span class="hidden lg:inline">Pedir no WhatsApp</span>
+            <span class="lg:hidden">WhatsApp</span>
+          </a>
+
+          <!-- Botão Carrinho -->
+          <button
+            id="openCartBtn"
+            class="relative inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full bg-brand-red hover:bg-brand-redDark text-white font-semibold text-sm shadow-md shadow-red-200 transition-all active:scale-95"
+            aria-label="Abrir carrinho de compras"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <span class="hidden sm:inline">Carrinho</span>
+            <span id="cartCountBadge" class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full bg-brand-gold text-slate-900 font-extrabold text-xs">
+              0
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Busca Mobile -->
+      <div class="mt-3 md:hidden relative">
+        <input
+          type="text"
+          id="searchInputMobile"
+          placeholder="Buscar medicamentos, fraldas, vitaminas..."
+          class="w-full pl-10 pr-9 py-2.5 rounded-full bg-slate-100 border border-transparent focus:bg-white focus:border-brand-red focus:ring-2 focus:ring-red-100 outline-none text-sm transition-all"
+        />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+        </svg>
+        <button id="clearSearchMobile" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand-red p-1" title="Limpar busca">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="topo">
+    <!-- Banner Promocional Hero -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-brand-red via-red-700 to-brand-redDark text-white">
+      <!-- Elementos Decorativos -->
+      <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-brand-gold/20 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-white/10 blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          
+          <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-brand-gold font-semibold text-xs sm:text-sm">
+              <span>⚡</span> Entrega Expressa no Bairro • Frete Grátis acima de R$ 80
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+              Sua saúde em primeiro lugar com <span class="text-brand-gold">preço justo</span> e entrega rápida.
+            </h1>
+
+            <p class="text-red-100 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0">
+              Medicamentos, genéricos com até <strong>60% de desconto</strong>, perfumaria, vitaminas e linha infantil. Peça pelo site e receba no conforto da sua casa.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+              <a
+                href="#produtos"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-brand-gold hover:bg-amber-400 text-slate-900 font-extrabold text-sm sm:text-base shadow-lg shadow-black/15 transition-all active:scale-95"
+              >
+                Ver Ofertas de Hoje
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </a>
+              <a
+                href="#"
+                id="heroWhatsappBtn"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold text-sm sm:text-base backdrop-blur-sm transition-all"
+              >
+                Enviar Receita no WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <!-- Card Visual de Destaque no Hero -->
+          <div class="lg:col-span-5 hidden md:block">
+            <div class="bg-white rounded-3xl p-6 text-slate-800 shadow-2xl shadow-black/20 border-4 border-brand-gold/40">
+              <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-full bg-brand-redLight text-brand-red font-bold text-xs uppercase tracking-wider">Oferta Relâmpago</span>
+                <span class="px-2.5 py-1 rounded-full bg-brand-gold text-slate-900 font-black text-xs">-55% OFF</span>
+              </div>
+              <div class="h-36 rounded-2xl bg-gradient-to-br from-red-50 via-amber-50 to-white flex items-center justify-center mb-4 border border-slate-100">
+                <svg class="w-20 h-20" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="14" y="26" width="52" height="28" rx="14" transform="rotate(-35 40 40)" fill="#C81E1E"/>
+                  <path d="M40 40L58 27C62 24 67 25 70 29C73 33 72 38 68 41L50 54L40 40Z" fill="#F59E0B"/>
+                  <rect x="16" y="34" width="22" height="4" rx="2" transform="rotate(-35 16 34)" fill="white" fill-opacity="0.6"/>
+                </svg>
+              </div>
+              <h3 class="font-bold text-lg text-slate-900">Linha Completa de Genéricos</h3>
+              <p class="text-sm text-slate-500 mt-1">A mesma eficácia do medicamento de referência com a economia que a sua família merece.</p>
+              <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
+                <div>
+                  <span class="text-xs text-slate-400 block">A partir de</span>
+                  <span class="text-2xl font-black text-brand-red">R$ 5,90</span>
+                </div>
+                <button
+                  onclick="selectCategory('Genéricos'); document.getElementById('produtos').scrollIntoView({behavior:'smooth'});"
+                  class="px-4 py-2 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-semibold text-sm transition-colors"
+                >
+                  Conferir
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção de Destaques / Vantagens -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-8 relative z-20">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-100 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-red-50 text-brand-red flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-sm">Entrega Rápida</h3>
+            <p class="text-xs text-slate-500 mt-0.5">No seu bairro em até 40 min</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-100 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-brand-goldDark flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-sm">Genéricos até 60% OFF</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Economia todos os dias</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-100 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-red-50 text-brand-red flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-sm">Atendimento Farmacêutico</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Orientação segura e humanizada</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-100 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-brand-goldDark flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-sm">Pix, Cartão e Dinheiro</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Pague na entrega sem burocracia</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Categorias Horizontais Filtráveis -->
+    <section id="produtos" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-red">Catálogo Farmanobre</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Produtos em Destaque</h2>
+        </div>
+        <p id="resultsCounter" class="text-sm text-slate-500 font-medium">Carregando produtos...</p>
+      </div>
+
+      <div id="categoriesContainer" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-2">
+        <!-- Botões de categoria gerados via JS -->
+      </div>
+    </section>
+
+    <!-- Grade de Produtos -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <!-- Cards de produtos gerados via JS -->
+      </div>
+
+      <!-- Estado Vazio de Busca -->
+      <div id="emptyState" class="hidden text-center py-16 px-4 bg-slate-50 rounded-3xl border border-dashed border-slate-300 mt-4">
+        <div class="w-16 h-16 mx-auto rounded-full bg-red-50 text-brand-red flex items-center justify-center mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">Nenhum produto encontrado</h3>
+        <p class="text-sm text-slate-500 mt-1 mb-5">Não encontramos itens para o filtro atual. Tente buscar outro termo.</p>
+        <button
+          onclick="resetFilters()"
+          class="px-5 py-2.5 rounded-full bg-brand-red hover:bg-brand-redDark text-white font-semibold text-sm transition-colors"
+        >
+          Mostrar todos os produtos
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé Completo -->
+  <footer class="bg-slate-900 text-slate-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        
+        <!-- Sobre -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-brand-red flex items-center justify-center">
+              <svg class="w-6 h-6" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17.5 11H22.5V17.5H29V22.5H22.5V29H17.5V22.5H11V17.5H17.5V11Z" fill="#FBBF24"/>
+              </svg>
+            </div>
+            <span class="text-xl font-black text-white">Farma<span class="text-brand-gold">nobre</span></span>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Cuidando da saúde da sua família com agilidade, confiança, atendimento farmacêutico de qualidade e os melhores preços da região.
+          </p>
+        </div>
+
+        <!-- Endereço e Horário (Editável) -->
+        <div>
+          <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Onde Estamos</h4>
+          <ul class="space-y-2.5 text-sm text-slate-400">
+            <li class="flex items-start gap-2">
+              <span class="text-brand-gold mt-0.5">📍</span>
+              <span>Av. Principal da Saúde, 1234 — Centro<br />Sua Cidade - UF • CEP 00000-000</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-brand-gold mt-0.5">🕒</span>
+              <span>Seg. a Sáb.: 07h às 22h<br />Domingos e Feriados: 08h às 20h</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="text-brand-gold">📞</span>
+              <span>(00) 99999-9999</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Links Úteis -->
+        <div>
+          <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Links Úteis</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#produtos" onclick="selectCategory('Todos')" class="hover:text-brand-gold transition-colors">Todos os Produtos</a></li>
+            <li><a href="#produtos" onclick="selectCategory('Genéricos')" class="hover:text-brand-gold transition-colors">Ofertas em Genéricos</a></li>
+            <li><a href="#produtos" onclick="selectCategory('Vitaminas')" class="hover:text-brand-gold transition-colors">Vitaminas e Imunidade</a></li>
+            <li><a href="#produtos" onclick="selectCategory('Infantil')" class="hover:text-brand-gold transition-colors">Cuidados Infantis</a></li>
+          </ul>
+        </div>
+
+        <!-- Pagamento -->
+        <div>
+          <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Formas de Pagamento</h4>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-white">Pix</span>
+            <span class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-white">Crédito</span>
+            <span class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-white">Débito</span>
+            <span class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-white">Dinheiro</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-4">
+            Farmacêutico(a) Responsável: Dr(a). Nome Exemplo • CRF-UF 00000
+          </p>
+        </div>
+      </div>
+
+      <!-- Aviso Legal Padrão -->
+      <div class="mt-10 pt-6 border-t border-slate-800 text-center space-y-2">
+        <p class="text-xs sm:text-sm font-semibold text-brand-gold">
+          "Leia a bula. Se persistirem os sintomas, o médico deverá ser consultado."
+        </p>
+        <p class="text-xs text-slate-500">
+          © 2026 Farmanobre Farmácia. Todos os direitos reservados. Os preços e estoques podem variar sem aviso prévio.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Gaveta Lateral (Drawer) do Carrinho -->
+  <div id="cartOverlay" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300" aria-hidden="true"></div>
+
+  <aside
+    id="cartDrawer"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col"
+    aria-label="Carrinho de compras"
+  >
+    <!-- Header do Drawer -->
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-brand-red text-white">
+      <div class="flex items-center gap-2.5">
+        <svg class="w-6 h-6 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+        </svg>
+        <div>
+          <h3 class="font-bold text-base leading-none">Seu Carrinho</h3>
+          <span id="drawerItemCount" class="text-xs text-red-100">0 itens selecionados</span>
+        </div>
+      </div>
+      <button id="closeCartBtn" class="p-2 rounded-full hover:bg-white/15 transition-colors" aria-label="Fechar carrinho">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Lista de Itens -->
+    <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-4">
+      <!-- Preenchido via JS -->
+    </div>
+
+    <!-- Rodapé / Checkout do Drawer -->
+    <div id="cartFooter" class="p-5 border-t border-slate-200 bg-slate-50 space-y-3">
+      <div class="flex items-center justify-between text-sm text-slate-600">
+        <span>Entrega estimada</span>
+        <span class="font-semibold text-emerald-700" id="shippingLabel">A combinar</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-slate-800">Subtotal</span>
+        <span id="cartSubtotal" class="text-2xl font-black text-brand-red">R$ 0,00</span>
+      </div>
+
+      <button
+        id="checkoutWhatsappBtn"
+        class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-95"
+      >
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.33-1.66a11.84 11.84 0 005.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.79h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.86 9.86 0 01-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 012.9 7c0 5.45-4.44 9.88-9.89 9.88z"/>
+        </svg>
+        Finalizar Pedido no WhatsApp
+      </button>
+
+      <button
+        id="clearCartBtn"
+        class="w-full py-2 text-xs font-semibold text-slate-500 hover:text-brand-red transition-colors"
+      >
+        Limpar carrinho
+      </button>
+    </div>
+  </aside>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden">
+    <div class="px-5 py-3 rounded-full bg-slate-900 text-white text-sm font-semibold shadow-xl flex items-center gap-2 border border-brand-gold/40">
+      <span class="w-2.5 h-2.5 rounded-full bg-brand-gold"></span>
+      <span id="toastMessage">Produto adicionado ao carrinho!</span>
+    </div>
+  </div>
+
+  <!-- Script da Aplicação -->
+  <script>
+    // Configurações da Farmácia (Fácil de editar)
+    const WHATSAPP_NUMBER = '5582999999999'; // Coloque o número com DDI + DDD
+    const STORE_NAME = 'Farmanobre Farmácia';
+
+    // Categorias disponíveis
+    const CATEGORIES = ['Todos', 'Medicamentos', 'Genéricos', 'Higiene', 'Beleza', 'Infantil', 'Vitaminas'];
+
+    // Catálogo de Produtos (ilustrações SVG limpas por tipo)
+    const PRODUCTS = [
+      {
+        id: 1,
+        name: 'Dipirona Sódica 500mg — 10 Comprimidos',
+        category: 'Genéricos',
+        description: 'Analgésico e antitérmico para alívio rápido de dores e febre.',
+        oldPrice: 12.90,
+        price: 5.90,
+        badge: '-54%',
+        icon: 'pill',
+        gradient: 'from-red-50 to-amber-50'
+      },
+      {
+        id: 2,
+        name: 'Vitamina C 1g + Zinco — 30 Efervescentes',
+        category: 'Vitaminas',
+        description: 'Reforço diário para a imunidade com sabor laranja.',
+        oldPrice: 49.90,
+        price: 34.90,
+        badge: '-30%',
+        icon: 'vitamin',
+        gradient: 'from-amber-50 to-yellow-100'
+      },
+      {
+        id: 3,
+        name: 'Ibuprofeno 600mg — 20 Comprimidos',
+        category: 'Medicamentos',
+        description: 'Anti-inflamatório e analgésico de ação prolongada.',
+        oldPrice: 28.50,
+        price: 16.90,
+        badge: '-41%',
+        icon: 'box',
+        gradient: 'from-red-50 to-rose-100'
+      },
+      {
+        id: 4,
+        name: 'Sabonete Líquido Antibacteriano 250ml',
+        category: 'Higiene',
+        description: 'Limpeza suave e proteção diária para toda a família.',
+        oldPrice: 22.90,
+        price: 15.90,
+        badge: '-31%',
+        icon: 'drop',
+        gradient: 'from-sky-50 to-white'
+      },
+      {
+        id: 5,
+        name: 'Protetor Solar Facial FPS 50 — 50g',
+        category: 'Beleza',
+        description: 'Toque seco, controle de oleosidade e alta proteção UVA/UVB.',
+        oldPrice: 79.90,
+        price: 59.90,
+        badge: '-25%',
+        icon: 'sun',
+        gradient: 'from-amber-50 to-orange-100'
+      },
+      {
+        id: 6,
+        name: 'Pomada para Assaduras Infantil 45g',
+        category: 'Infantil',
+        description: 'Protege e hidrata a pele delicada do bebê a cada troca.',
+        oldPrice: 32.00,
+        price: 22.90,
+        badge: '-28%',
+        icon: 'heart',
+        gradient: 'from-pink-50 to-amber-50'
+      },
+      {
+        id: 7,
+        name: 'Losartana Potássica 50mg — 30 Comprimidos',
+        category: 'Genéricos',
+        description: 'Auxilia no controle da pressão arterial conforme prescrição.',
+        oldPrice: 24.90,
+        price: 9.90,
+        badge: '-60%',
+        icon: 'pill',
+        gradient: 'from-red-50 to-amber-50'
+      },
+      {
+        id: 8,
+        name: 'Multivitamínico A-Z — 60 Cápsulas',
+        category: 'Vitaminas',
+        description: 'Energia, disposição e nutrientes essenciais para o dia a dia.',
+        oldPrice: 64.90,
+        price: 44.90,
+        badge: '-31%',
+        icon: 'vitamin',
+        gradient: 'from-amber-50 to-red-50'
+      },
+      {
+        id: 9,
+        name: 'Soro Fisiológico 0,9% — 500ml',
+        category: 'Higiene',
+        description: 'Solução estéril para lavagem nasal, ocular e curativos.',
+        oldPrice: 11.90,
+        price: 7.50,
+        badge: '-37%',
+        icon: 'drop',
+        gradient: 'from-slate-50 to-sky-50'
+      },
+      {
+        id: 10,
+        name: 'Creme Dental Branqueador 90g',
+        category: 'Higiene',
+        description: 'Proteção anticáries e hálito fresco por muito mais tempo.',
+        oldPrice: 14.50,
+        price: 9.90,
+        badge: '-32%',
+        icon: 'drop',
+        gradient: 'from-emerald-50 to-white'
+      },
+      {
+        id: 11,
+        name: 'Shampoo Suave Infantil 200ml',
+        category: 'Infantil',
+        description: 'Fórmula sem lágrimas, dermatologicamente testada.',
+        oldPrice: 26.90,
+        price: 19.90,
+        badge: '-26%',
+        icon: 'heart',
+        gradient: 'from-yellow-50 to-amber-100'
+      },
+      {
+        id: 12,
+        name: 'Água Micelar Demaquilante 200ml',
+        category: 'Beleza',
+        description: 'Limpa, demaquila e suaviza a pele sem agredir.',
+        oldPrice: 36.90,
+        price: 24.90,
+        badge: '-33%',
+        icon: 'sun',
+        gradient: 'from-rose-50 to-white'
+      }
+    ];
+
+    // Estado da Aplicação
+    let selectedCategory = 'Todos';
+    let searchTerm = '';
+    let cart = JSON.parse(localStorage.getItem('farmanobre_cart') || '[]');
+
+    // Utilitário de Moeda
+    const formatBRL = (value) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    // Ilustrações SVG Elegantes para os Cards
+    function getProductSVG(type) {
+      const svgs = {
+        pill: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none"><rect x="10" y="21" width="44" height="22" rx="11" transform="rotate(-35 32 32)" fill="#C81E1E"/><path d="M32 32L47 21C51 18 56 19 58 23C61 27 60 32 56 35L41 46L32 32Z" fill="#F59E0B"/><rect x="13" y="27" width="16" height="3.5" rx="1.75" transform="rotate(-35 13 27)" fill="white" fill-opacity="0.65"/></svg>`,
+        vitamin: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none"><rect x="20" y="16" width="24" height="38" rx="6" fill="#F59E0B"/><rect x="24" y="10" width="16" height="8" rx="2" fill="#C81E1E"/><rect x="24" y="27" width="16" height="16" rx="3" fill="white" fill-opacity="0.9"/><path d="M32 30V40M27 35H37" stroke="#C81E1E" stroke-width="3" stroke-linecap="round"/></svg>`,
+        box: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none"><rect x="12" y="16" width="40" height="32" rx="6" fill="#FFFFFF" stroke="#C81E1E" stroke-width="3"/><rect x="12" y="24" width="40" height="10" fill="#C81E1E"/><path d="M32 38V44M29 41H35" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/></svg>`,
+        drop: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none"><path d="M32 10C32 10 16 28 16 40C16 48.8 23.2 56 32 56C40.8 56 48 48.8 48 40C48 28 32 10 32 10Z" fill="#0EA5E9" fill-opacity="0.2" stroke="#0284C7" stroke-width="3"/><path d="M26 42C26 45.3 28.7 48 32 48" stroke="#0284C7" stroke-width="3" stroke-linecap="round"/></svg>`,
+        sun: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="14" fill="#F59E0B"/><path d="M32 8V14M32 50V56M8 32H14M50 32H56M15 15L19.5 19.5M44.5 44.5L49 49M49 15L44.5 19.5M19.5 44.5L15 49" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+        heart: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none"><path d="M32 52C32 52 12 39.8 12 25.5C12 18.6 17.4 13 24.1 13C28 13 30.6 15 32 17.5C33.4 15 36 13 39.9 13C46.6 13 52 18.6 52 25.5C52 39.8 32 52 32 52Z" fill="#FEF2F2" stroke="#C81E1E" stroke-width="3"/><path d="M32 25V37M26 31H38" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/></svg>`
+      };
+      return svgs[type] || svgs.pill;
+    }
+
+    // Renderizar Categorias
+    function renderCategories() {
+      const container = document.getElementById('categoriesContainer');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = cat === selectedCategory;
+        return `
+          <button
+            onclick="selectCategory('${cat}')"
+            class="shrink-0 px-4 py-2 rounded-full text-sm font-semibold border transition-all active:scale-95 ${
+              isActive
+                ? 'bg-brand-red text-white border-brand-red shadow-md shadow-red-200'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-brand-red hover:text-brand-red'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function resetFilters() {
+      selectedCategory = 'Todos';
+      searchTerm = '';
+      document.getElementById('searchInputDesktop').value = '';
+      document.getElementById('searchInputMobile').value = '';
+      document.getElementById('clearSearchDesktop').classList.add('hidden');
+      document.getElementById('clearSearchMobile').classList.add('hidden');
+      renderCategories();
+      renderProducts();
+    }
+
+    // Renderizar Grade de Produtos
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid');
+      const empty = document.getElementById('emptyState');
+      const counter = document.getElementById('resultsCounter');
+
+      const term = searchTerm.trim().toLowerCase();
+      const filtered = PRODUCTS.filter(p => {
+        const matchesCat = selectedCategory === 'Todos' || p.category === selectedCategory;
+        const matchesTerm = !term || p.name.toLowerCase().includes(term) || p.description.toLowerCase().includes(term) || p.category.toLowerCase().includes(term);
+        return matchesCat && matchesTerm;
+      });
+
+      counter.textContent = `${filtered.length} ${filtered.length === 1 ? 'produto encontrado' : 'produtos encontrados'}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(product => `
+        <article class="group bg-white rounded-3xl border border-slate-200/90 hover:border-brand-red/40 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden animate-fade-in-up">
+          <!-- Área Ilustrativa -->
+          <div class="relative h-44 bg-gradient-to-br ${product.gradient} flex items-center justify-center p-4">
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 text-slate-700 text-[11px] font-bold shadow-sm">
+              ${product.category}
+            </span>
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-brand-gold text-slate-900 text-xs font-black shadow-sm">
+              ${product.badge}
+            </span>
+            <div class="group-hover:scale-110 transition-transform duration-300">
+              ${getProductSVG(product.icon)}
+            </div>
+          </div>
+
+          <!-- Conteúdo -->
+          <div class="p-5 flex-1 flex flex-col">
+            <h3 class="font-bold text-slate-900 text-base leading-snug line-clamp-2 group-hover:text-brand-red transition-colors">
+              ${product.name}
+            </h3>
+            <p class="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">
+              ${product.description}
+            </p>
+
+            <div class="mt-auto pt-4">
+              <div class="flex items-baseline gap-2 mb-3">
+                <span class="text-xs text-slate-400 line-through">${formatBRL(product.oldPrice)}</span>
+                <span class="text-2xl font-black text-brand-red">${formatBRL(product.price)}</span>
+              </div>
+              <button
+                onclick="addToCart(${product.id})"
+                class="w-full py-2.5 px-4 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                </svg>
+                Adicionar ao carrinho
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // Controle do Carrinho
+    function saveCart() {
+      localStorage.setItem('farmanobre_cart', JSON.stringify(cart));
+    }
+
+    function addToCart(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: product.id, name: product.name, price: product.price, category: product.category, icon: product.icon, qty: 1 });
+      }
+
+      saveCart();
+      updateCartUI();
+      showToast(`${product.name.split('—')[0].trim()} adicionado!`);
+    }
+
+    function changeQty(productId, delta) {
+      const item = cart.find(i => i.id === productId);
+      if (!item) return;
+
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.id !== productId);
+      }
+
+      saveCart();
+      updateCartUI();
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter(i => i.id !== productId);
+      saveCart();
+      updateCartUI();
+    }
+
+    function clearCart() {
+      cart = [];
+      saveCart();
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+      document.getElementById('cartCountBadge').textContent = totalItems;
+      document.getElementById('drawerItemCount').textContent = `${totalItems} ${totalItems === 1 ? 'item selecionado' : 'itens selecionados'}`;
+      document.getElementById('cartSubtotal').textContent = formatBRL(subtotal);
+
+      const shippingLabel = document.getElementById('shippingLabel');
+      if (subtotal >= 80) {
+        shippingLabel.textContent = 'GRÁTIS';
+        shippingLabel.className = 'font-bold text-emerald-600';
+      } else {
+        shippingLabel.textContent = 'A combinar no bairro';
+        shippingLabel.className = 'font-semibold text-slate-600';
+      }
+
+      const checkoutBtn = document.getElementById('checkoutWhatsappBtn');
+      const clearBtn = document.getElementById('clearCartBtn');
+      checkoutBtn.disabled = cart.length === 0;
+      clearBtn.classList.toggle('hidden', cart.length === 0);
+
+      const container = document.getElementById('cartItemsContainer');
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400">
+            <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mb-3">
+              <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+            </div>
+            <p class="font-bold text-slate-600">Seu carrinho está vazio</p>
+            <p class="text-xs mt-1">Adicione medicamentos ou produtos para finalizar seu pedido.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = cart.map(item => `
+        <div class="flex gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div class="w-14 h-14 rounded-xl bg-white border border-slate-100 flex items-center justify-center shrink-0 scale-90">
+            ${getProductSVG(item.icon)}
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="text-sm font-bold text-slate-800 truncate">${item.name}</h4>
+            <p class="text-xs text-brand-red font-extrabold mt-0.5">${formatBRL(item.price)} <span class="text-slate-400 font-normal">/ un</span></p>
+            <div class="flex items-center justify-between mt-2">
+              <div class="inline-flex items-center rounded-lg bg-white border border-slate-200">
+                <button onclick="changeQty(${item.id}, -1)" class="w-7 h-7 flex items-center justify-center text-slate-600 hover:text-brand-red font-bold">−</button>
+                <span class="w-7 text-center text-xs font-bold text-slate-800">${item.qty}</span>
+                <button onclick="changeQty(${item.id}, 1)" class="w-7 h-7 flex items-center justify-center text-slate-600 hover:text-brand-red font-bold">+</button>
+              </div>
+              <button onclick="removeFromCart(${item.id})" class="text-xs font-semibold text-slate-400 hover:text-brand-red transition-colors">
+                Remover
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Abrir / Fechar Drawer
+    const cartDrawer = document.getElementById('cartDrawer');
+    const cartOverlay = document.getElementById('cartOverlay');
+
+    function openCart() {
+      cartOverlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        cartOverlay.classList.remove('opacity-0');
+        cartDrawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeCart() {
+      cartOverlay.classList.add('opacity-0');
+      cartDrawer.classList.add('translate-x-full');
+      setTimeout(() => {
+        cartOverlay.classList.add('hidden');
+      }, 300);
+    }
+
+    // Gerar Link WhatsApp do Pedido
+    function checkoutWhatsApp() {
+      if (cart.length === 0) return;
+
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const lines = cart.map(item => `• ${item.qty}x ${item.name} — ${formatBRL(item.price * item.qty)}`);
+      const message = [
+        `Olá, *${STORE_NAME}*! Gostaria de fazer o seguinte pedido:`,
+        '',
+        ...lines,
+        '',
+        `*Subtotal:* ${formatBRL(subtotal)}`,
+        subtotal >= 80 ? '*Entrega:* Frete Grátis' : '*Entrega:* A combinar no bairro',
+        '',
+        'Pode confirmar a disponibilidade e o prazo de entrega?'
+      ].join('\n');
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    // Toast
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    // Sincronizar Buscas (Desktop + Mobile)
+    function bindSearch(inputId, clearBtnId) {
+      const input = document.getElementById(inputId);
+      const clearBtn = document.getElementById(clearBtnId);
+
+      input.addEventListener('input', (e) => {
+        searchTerm = e.target.value;
+        document.getElementById('searchInputDesktop').value = searchTerm;
+        document.getElementById('searchInputMobile').value = searchTerm;
+
+        const hasText = searchTerm.trim().length > 0;
+        document.getElementById('clearSearchDesktop').classList.toggle('hidden', !hasText);
+        document.getElementById('clearSearchMobile').classList.toggle('hidden', !hasText);
+
+        renderProducts();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        searchTerm = '';
+        document.getElementById('searchInputDesktop').value = '';
+        document.getElementById('searchInputMobile').value = '';
+        document.getElementById('clearSearchDesktop').classList.add('hidden');
+        document.getElementById('clearSearchMobile').classList.add('hidden');
+        renderProducts();
+      });
+    }
+
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', () => {
+      const defaultWaMsg = encodeURIComponent(`Olá, ${STORE_NAME}! Gostaria de atendimento pelo WhatsApp.`);
+      const defaultWaUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${defaultWaMsg}`;
+      document.getElementById('headerWhatsappBtn').href = defaultWaUrl;
+      document.getElementById('heroWhatsappBtn').href = defaultWaUrl;
+
+      document.getElementById('openCartBtn').addEventListener('click', openCart);
+      document.getElementById('closeCartBtn').addEventListener('click', closeCart);
+      cartOverlay.addEventListener('click', closeCart);
+      document.getElementById('checkoutWhatsappBtn').addEventListener('click', checkoutWhatsApp);
+      document.getElementById('clearCartBtn').addEventListener('click', clearCart);
+
+      bindSearch('searchInputDesktop', 'clearSearchDesktop');
+      bindSearch('searchInputMobile', 'clearSearchMobile');
+
+      renderCategories();
+      renderProducts();
+      updateCartUI();
+    });
+  </script>
+</body>
+</html>
