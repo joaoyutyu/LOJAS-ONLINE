@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Farmanobre Farmácia — Saúde, Cuidado e Entrega Rápida</title>
+  <title>Farmácia — Loja Online</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -47,10 +47,10 @@
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-center">
       <p class="font-medium flex items-center gap-1.5">
         <span class="inline-block w-2 h-2 rounded-full bg-brand-gold animate-pulse"></span>
-        Entrega rápida no seu bairro em até <strong>40 minutos</strong>!
+        Confira disponibilidade e entrega diretamente com a loja.
       </p>
       <p class="text-red-100 hidden sm:block">
-        Genéricos com até <span class="text-brand-gold font-bold">60% OFF</span> • Pix, Cartão e Dinheiro
+        Anúncios publicados pela própria farmácia
       </p>
     </div>
   </div>
@@ -71,7 +71,7 @@
           </div>
           <div class="leading-tight">
             <div class="flex items-center gap-1">
-              <span class="text-xl sm:text-2xl font-black tracking-tight text-brand-red">Farma<span class="text-brand-goldDark">nobre</span></span>
+              <span id="storeBrandName" class="text-xl sm:text-2xl font-black tracking-tight text-brand-red">Farmácia</span>
             </div>
             <span class="block text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Farmácia</span>
           </div>
@@ -157,7 +157,7 @@
           
           <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-brand-gold font-semibold text-xs sm:text-sm">
-              <span>⚡</span> Entrega Expressa no Bairro • Frete Grátis acima de R$ 80
+              <span>⚡</span> Vitrine da farmácia
             </div>
 
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
@@ -165,7 +165,7 @@
             </h1>
 
             <p class="text-red-100 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0">
-              Medicamentos, genéricos com até <strong>60% de desconto</strong>, perfumaria, vitaminas e linha infantil. Peça pelo site e receba no conforto da sua casa.
+              Medicamentos, higiene, vitaminas e outros produtos anunciados pela loja. Confirme estoque, preço e detalhes diretamente com o anunciante.
             </p>
 
             <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
@@ -192,10 +192,10 @@
 
           <!-- Card Visual de Destaque no Hero -->
           <div class="lg:col-span-5 hidden md:block">
-            <div class="bg-white rounded-3xl p-6 text-slate-800 shadow-2xl shadow-black/20 border-4 border-brand-gold/40">
+            <div id="featuredProductCard" class="bg-white rounded-3xl p-6 text-slate-800 shadow-2xl shadow-black/20 border-4 border-brand-gold/40">
               <div class="flex items-center justify-between mb-4">
                 <span class="px-3 py-1 rounded-full bg-brand-redLight text-brand-red font-bold text-xs uppercase tracking-wider">Oferta Relâmpago</span>
-                <span class="px-2.5 py-1 rounded-full bg-brand-gold text-slate-900 font-black text-xs">-55% OFF</span>
+                <span class="px-2.5 py-1 rounded-full bg-brand-gold text-slate-900 font-black text-xs">Anúncio</span>
               </div>
               <div class="h-36 rounded-2xl bg-gradient-to-br from-red-50 via-amber-50 to-white flex items-center justify-center mb-4 border border-slate-100">
                 <svg class="w-20 h-20" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -204,15 +204,15 @@
                   <rect x="16" y="34" width="22" height="4" rx="2" transform="rotate(-35 16 34)" fill="white" fill-opacity="0.6"/>
                 </svg>
               </div>
-              <h3 class="font-bold text-lg text-slate-900">Linha Completa de Genéricos</h3>
-              <p class="text-sm text-slate-500 mt-1">A mesma eficácia do medicamento de referência com a economia que a sua família merece.</p>
+              <h3 id="featuredProductName" class="font-bold text-lg text-slate-900">Anúncios da farmácia</h3>
+              <p class="text-sm text-slate-500 mt-1">Consulte disponibilidade e informações diretamente com a loja.</p>
               <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
                 <div>
-                  <span class="text-xs text-slate-400 block">A partir de</span>
-                  <span class="text-2xl font-black text-brand-red">R$ 5,90</span>
+                  <span class="text-xs text-slate-400 block">Preço anunciado</span>
+                  <span id="featuredProductPrice" class="text-2xl font-black text-brand-red">Consulte anúncios</span>
                 </div>
                 <button
-                  onclick="selectCategory('Genéricos'); document.getElementById('produtos').scrollIntoView({behavior:'smooth'});"
+                    onclick="selectCategory('Farmácia'); document.getElementById('produtos').scrollIntoView({behavior:'smooth'});"
                   class="px-4 py-2 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-semibold text-sm transition-colors"
                 >
                   Conferir
@@ -236,8 +236,8 @@
             </svg>
           </div>
           <div>
-            <h3 class="font-bold text-slate-900 text-sm">Entrega Rápida</h3>
-            <p class="text-xs text-slate-500 mt-0.5">No seu bairro em até 40 min</p>
+            <h3 class="font-bold text-slate-900 text-sm">Produtos da loja</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Anúncios vinculados a esta conta</p>
           </div>
         </div>
 
@@ -248,8 +248,8 @@
             </svg>
           </div>
           <div>
-            <h3 class="font-bold text-slate-900 text-sm">Genéricos até 60% OFF</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Economia todos os dias</p>
+            <h3 class="font-bold text-slate-900 text-sm">Preços informados</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Consulte cada anúncio</p>
           </div>
         </div>
 
@@ -260,8 +260,8 @@
             </svg>
           </div>
           <div>
-            <h3 class="font-bold text-slate-900 text-sm">Atendimento Farmacêutico</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Orientação segura e humanizada</p>
+            <h3 class="font-bold text-slate-900 text-sm">Contato direto</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Fale com o anunciante</p>
           </div>
         </div>
 
@@ -272,8 +272,8 @@
             </svg>
           </div>
           <div>
-            <h3 class="font-bold text-slate-900 text-sm">Pix, Cartão e Dinheiro</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Pague na entrega sem burocracia</p>
+            <h3 class="font-bold text-slate-900 text-sm">Disponibilidade</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Confirme direto com a loja</p>
           </div>
         </div>
 
@@ -284,10 +284,10 @@
     <section id="produtos" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-brand-red">Catálogo Farmanobre</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-red">Catálogo da farmácia</span>
           <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Produtos em Destaque</h2>
         </div>
-        <p id="resultsCounter" class="text-sm text-slate-500 font-medium">Carregando produtos...</p>
+        <p id="resultsCounter" class="text-sm text-slate-500 font-medium" role="status">Carregando anúncios...</p>
       </div>
 
       <div id="categoriesContainer" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-2">
@@ -308,8 +308,8 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
           </svg>
         </div>
-        <h3 class="text-lg font-bold text-slate-900">Nenhum produto encontrado</h3>
-        <p class="text-sm text-slate-500 mt-1 mb-5">Não encontramos itens para o filtro atual. Tente buscar outro termo.</p>
+        <h3 class="text-lg font-bold text-slate-900">Nenhum anúncio encontrado</h3>
+        <p class="text-sm text-slate-500 mt-1 mb-5">Esta farmácia ainda não tem anúncios disponíveis. Tente novamente mais tarde.</p>
         <button
           onclick="resetFilters()"
           class="px-5 py-2.5 rounded-full bg-brand-red hover:bg-brand-redDark text-white font-semibold text-sm transition-colors"
@@ -333,10 +333,10 @@
                 <path d="M17.5 11H22.5V17.5H29V22.5H22.5V29H17.5V22.5H11V17.5H17.5V11Z" fill="#FBBF24"/>
               </svg>
             </div>
-            <span class="text-xl font-black text-white">Farma<span class="text-brand-gold">nobre</span></span>
+            <span id="storeFooterBrandName" class="text-xl font-black text-white">Farmácia</span>
           </div>
           <p class="text-sm text-slate-400 leading-relaxed">
-            Cuidando da saúde da sua família com agilidade, confiança, atendimento farmacêutico de qualidade e os melhores preços da região.
+            Produtos de farmácia anunciados por esta loja. Confirme disponibilidade e detalhes diretamente com o anunciante.
           </p>
         </div>
 
@@ -346,15 +346,15 @@
           <ul class="space-y-2.5 text-sm text-slate-400">
             <li class="flex items-start gap-2">
               <span class="text-brand-gold mt-0.5">📍</span>
-              <span>Av. Principal da Saúde, 1234 — Centro<br />Sua Cidade - UF • CEP 00000-000</span>
+              <span id="storeLocation">Consulte a localização nos anúncios.</span>
             </li>
             <li class="flex items-start gap-2">
               <span class="text-brand-gold mt-0.5">🕒</span>
-              <span>Seg. a Sáb.: 07h às 22h<br />Domingos e Feriados: 08h às 20h</span>
+              <span>Consulte os horários diretamente com a loja.</span>
             </li>
             <li class="flex items-center gap-2">
               <span class="text-brand-gold">📞</span>
-              <span>(00) 99999-9999</span>
+              <span id="storePhone">WhatsApp disponível nos anúncios.</span>
             </li>
           </ul>
         </div>
@@ -364,9 +364,7 @@
           <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Links Úteis</h4>
           <ul class="space-y-2 text-sm">
             <li><a href="#produtos" onclick="selectCategory('Todos')" class="hover:text-brand-gold transition-colors">Todos os Produtos</a></li>
-            <li><a href="#produtos" onclick="selectCategory('Genéricos')" class="hover:text-brand-gold transition-colors">Ofertas em Genéricos</a></li>
-            <li><a href="#produtos" onclick="selectCategory('Vitaminas')" class="hover:text-brand-gold transition-colors">Vitaminas e Imunidade</a></li>
-            <li><a href="#produtos" onclick="selectCategory('Infantil')" class="hover:text-brand-gold transition-colors">Cuidados Infantis</a></li>
+            <li><a href="#produtos" onclick="selectCategory('Farmácia')" class="hover:text-brand-gold transition-colors">Anúncios da farmácia</a></li>
           </ul>
         </div>
 
@@ -380,7 +378,7 @@
             <span class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-white">Dinheiro</span>
           </div>
           <p class="text-xs text-slate-500 mt-4">
-            Farmacêutico(a) Responsável: Dr(a). Nome Exemplo • CRF-UF 00000
+            Consulte o anunciante sobre informações e orientações farmacêuticas.
           </p>
         </div>
       </div>
@@ -391,7 +389,7 @@
           "Leia a bula. Se persistirem os sintomas, o médico deverá ser consultado."
         </p>
         <p class="text-xs text-slate-500">
-          © 2026 Farmanobre Farmácia. Todos os direitos reservados. Os preços e estoques podem variar sem aviso prévio.
+          <span id="storeCopyright">Loja Online. Os preços e estoques podem variar sem aviso prévio.</span>
         </p>
       </div>
     </div>
@@ -469,14 +467,18 @@
   <!-- Script da Aplicação -->
   <script>
     // Configurações da Farmácia (Fácil de editar)
-    const WHATSAPP_NUMBER = '5582999999999'; // Coloque o número com DDI + DDD
-    const STORE_NAME = 'Farmanobre Farmácia';
+    const SUPABASE_URL = 'https://ofpmvubwbvfhhbkqcfeo.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_nlMOmw2Nx34UmTVfJkv4Vw_IBm1FoWt';
+    const STORE_SLUG = new URLSearchParams(window.location.search).get('loja')?.trim().toLowerCase() || '';
+    const CART_STORAGE_KEY = `farmanobre_cart_${STORE_SLUG || 'no-store'}`;
+    let WHATSAPP_NUMBER = '';
+    let STORE_NAME = 'Farmácia';
 
     // Categorias disponíveis
-    const CATEGORIES = ['Todos', 'Medicamentos', 'Genéricos', 'Higiene', 'Beleza', 'Infantil', 'Vitaminas'];
+    const CATEGORIES = ['Todos', 'Farmácia'];
 
     // Catálogo de Produtos (ilustrações SVG limpas por tipo)
-    const PRODUCTS = [
+    const SAMPLE_PRODUCTS = [
       {
         id: 1,
         name: 'Dipirona Sódica 500mg — 10 Comprimidos',
@@ -612,9 +614,10 @@
     ];
 
     // Estado da Aplicação
+    let PRODUCTS = [];
     let selectedCategory = 'Todos';
     let searchTerm = '';
-    let cart = JSON.parse(localStorage.getItem('farmanobre_cart') || '[]');
+    let cart = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
 
     // Utilitário de Moeda
     const formatBRL = (value) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -630,6 +633,129 @@
         heart: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none"><path d="M32 52C32 52 12 39.8 12 25.5C12 18.6 17.4 13 24.1 13C28 13 30.6 15 32 17.5C33.4 15 36 13 39.9 13C46.6 13 52 18.6 52 25.5C52 39.8 32 52 32 52Z" fill="#FEF2F2" stroke="#C81E1E" stroke-width="3"/><path d="M32 25V37M26 31H38" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/></svg>`
       };
       return svgs[type] || svgs.pill;
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]);
+    }
+
+    function normalizePhone(value) {
+      let digits = String(value || '').replace(/\D/g, '');
+      if (digits.length === 10 || digits.length === 11) digits = `55${digits}`;
+      return /^55\d{10,11}$/.test(digits) ? digits : '';
+    }
+
+    function redirectToMainStore() {
+      const target = new URL('../../index.html', window.location.href);
+      if (STORE_SLUG) target.searchParams.set('loja', STORE_SLUG);
+      window.location.replace(target.href);
+    }
+
+    async function loadStoreProducts() {
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(STORE_SLUG)) {
+        redirectToMainStore();
+        return;
+      }
+
+      const headers = {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json'
+      };
+
+      try {
+        const profileResponse = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_store_by_slug`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ p_slug: STORE_SLUG })
+        });
+        if (!profileResponse.ok) {
+          throw new Error(`Não foi possível consultar a loja (HTTP ${profileResponse.status}).`);
+        }
+        const profileRows = await profileResponse.json();
+        const profile = Array.isArray(profileRows) ? profileRows[0] : profileRows;
+        if (!profile || profile.store_is_blocked || !profile.store_user_id || profile.store_type !== 'pharmacy') {
+          redirectToMainStore();
+          return;
+        }
+
+        STORE_NAME = String(profile.store_name || 'Farmácia');
+        document.title = `${STORE_NAME} — Farmácia`;
+        document.getElementById('storeBrandName').textContent = STORE_NAME;
+        document.getElementById('storeFooterBrandName').textContent = STORE_NAME;
+        document.getElementById('storeCopyright').textContent =
+          `© ${new Date().getFullYear()} ${STORE_NAME}. Os preços e estoques podem variar sem aviso prévio.`;
+
+        const adsUrl = new URL(`${SUPABASE_URL}/rest/v1/ads`);
+        adsUrl.search = new URLSearchParams({
+          select: 'id,title,description,price,category,phone,location,seller,image_url,image_urls',
+          user_id: `eq.${profile.store_user_id}`,
+          moderation_status: 'eq.approved',
+          category: 'eq.Farmácia',
+          order: 'created_at.desc'
+        }).toString();
+        const adsResponse = await fetch(adsUrl, { headers });
+        if (!adsResponse.ok) {
+          throw new Error(`Não foi possível carregar os anúncios da farmácia (HTTP ${adsResponse.status}).`);
+        }
+        const ads = await adsResponse.json();
+        PRODUCTS = (Array.isArray(ads) ? ads : []).map(ad => {
+          const images = Array.isArray(ad.image_urls) ? ad.image_urls.filter(Boolean) : [];
+          const imageUrl = images[0] || ad.image_url || '';
+          return {
+            id: String(ad.id),
+            name: String(ad.title || ''),
+            category: 'Farmácia',
+            description: String(ad.description || ''),
+            price: Number(ad.price),
+            phone: normalizePhone(ad.phone),
+            location: String(ad.location || ''),
+            imageUrl: /^https:\/\//i.test(imageUrl) ? imageUrl : '',
+            oldPrice: null,
+            badge: '',
+            icon: 'pill',
+            gradient: 'from-red-50 to-amber-50'
+          };
+        }).filter(product => product.name && Number.isFinite(product.price) && product.price >= 0);
+
+        WHATSAPP_NUMBER = PRODUCTS.find(product => product.phone)?.phone || '';
+        const firstProduct = PRODUCTS[0];
+        document.getElementById('featuredProductCard').classList.toggle('hidden', !firstProduct);
+        if (firstProduct) {
+          document.getElementById('featuredProductName').textContent = firstProduct.name;
+          document.getElementById('featuredProductPrice').textContent = formatBRL(firstProduct.price);
+        }
+        if (firstProduct?.location) {
+          document.getElementById('storeLocation').textContent = firstProduct.location;
+        }
+        if (WHATSAPP_NUMBER) {
+          document.getElementById('storePhone').textContent = WHATSAPP_NUMBER;
+          const message = encodeURIComponent(`Olá, ${STORE_NAME}! Gostaria de atendimento pelo WhatsApp.`);
+          const contactUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
+          document.getElementById('headerWhatsappBtn').href = contactUrl;
+          document.getElementById('heroWhatsappBtn').href = contactUrl;
+        } else {
+          document.getElementById('headerWhatsappBtn').classList.add('hidden');
+          document.getElementById('heroWhatsappBtn').classList.add('hidden');
+        }
+
+        renderCategories();
+        renderProducts();
+        updateCartUI();
+      } catch (error) {
+        console.error('Não foi possível carregar a vitrine da farmácia:', error);
+        PRODUCTS = [];
+        document.getElementById('featuredProductCard').classList.add('hidden');
+        renderProducts();
+        document.getElementById('resultsCounter').textContent =
+          error instanceof Error ? error.message : 'Não foi possível carregar os anúncios desta loja.';
+      }
     }
 
     // Renderizar Categorias
@@ -691,37 +817,45 @@
       }
 
       empty.classList.add('hidden');
-      grid.innerHTML = filtered.map(product => `
+      grid.innerHTML = filtered.map(product => {
+        const image = product.imageUrl
+          ? `<img src="${escapeHTML(product.imageUrl)}" alt="${escapeHTML(product.name)}" loading="lazy" class="w-full h-full object-cover" />`
+          : getProductSVG(product.icon);
+        const badge = product.badge
+          ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-brand-gold text-slate-900 text-xs font-black shadow-sm">${escapeHTML(product.badge)}</span>`
+          : '';
+        const oldPrice = Number.isFinite(product.oldPrice)
+          ? `<span class="text-xs text-slate-400 line-through">${formatBRL(product.oldPrice)}</span>`
+          : '';
+        return `
         <article class="group bg-white rounded-3xl border border-slate-200/90 hover:border-brand-red/40 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden animate-fade-in-up">
           <!-- Área Ilustrativa -->
           <div class="relative h-44 bg-gradient-to-br ${product.gradient} flex items-center justify-center p-4">
             <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 text-slate-700 text-[11px] font-bold shadow-sm">
-              ${product.category}
+              ${escapeHTML(product.category)}
             </span>
-            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-brand-gold text-slate-900 text-xs font-black shadow-sm">
-              ${product.badge}
-            </span>
-            <div class="group-hover:scale-110 transition-transform duration-300">
-              ${getProductSVG(product.icon)}
+            ${badge}
+            <div class="group-hover:scale-110 transition-transform duration-300 w-full h-full flex items-center justify-center">
+              ${image}
             </div>
           </div>
 
           <!-- Conteúdo -->
           <div class="p-5 flex-1 flex flex-col">
             <h3 class="font-bold text-slate-900 text-base leading-snug line-clamp-2 group-hover:text-brand-red transition-colors">
-              ${product.name}
+              ${escapeHTML(product.name)}
             </h3>
             <p class="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">
-              ${product.description}
+              ${escapeHTML(product.description)}
             </p>
 
             <div class="mt-auto pt-4">
               <div class="flex items-baseline gap-2 mb-3">
-                <span class="text-xs text-slate-400 line-through">${formatBRL(product.oldPrice)}</span>
+                ${oldPrice}
                 <span class="text-2xl font-black text-brand-red">${formatBRL(product.price)}</span>
               </div>
               <button
-                onclick="addToCart(${product.id})"
+                onclick="addToCart('${escapeHTML(product.id)}')"
                 class="w-full py-2.5 px-4 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -732,12 +866,13 @@
             </div>
           </div>
         </article>
-      `).join('');
+      `;
+      }).join('');
     }
 
     // Controle do Carrinho
     function saveCart() {
-      localStorage.setItem('farmanobre_cart', JSON.stringify(cart));
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
     }
 
     function addToCart(productId) {
@@ -748,7 +883,15 @@
       if (existing) {
         existing.qty += 1;
       } else {
-        cart.push({ id: product.id, name: product.name, price: product.price, category: product.category, icon: product.icon, qty: 1 });
+        cart.push({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          category: product.category,
+          icon: product.icon,
+          phone: product.phone,
+          qty: 1
+        });
       }
 
       saveCart();
@@ -825,7 +968,7 @@
             ${getProductSVG(item.icon)}
           </div>
           <div class="flex-1 min-w-0">
-            <h4 class="text-sm font-bold text-slate-800 truncate">${item.name}</h4>
+            <h4 class="text-sm font-bold text-slate-800 truncate">${escapeHTML(item.name)}</h4>
             <p class="text-xs text-brand-red font-extrabold mt-0.5">${formatBRL(item.price)} <span class="text-slate-400 font-normal">/ un</span></p>
             <div class="flex items-center justify-between mt-2">
               <div class="inline-flex items-center rounded-lg bg-white border border-slate-200">
@@ -865,6 +1008,11 @@
     // Gerar Link WhatsApp do Pedido
     function checkoutWhatsApp() {
       if (cart.length === 0) return;
+      const phones = [...new Set(cart.map(item => normalizePhone(item.phone)).filter(Boolean))];
+      if (phones.length !== 1 || cart.some(item => !normalizePhone(item.phone))) {
+        showToast('Os anúncios têm contatos diferentes. Faça pedidos separados pelo WhatsApp.');
+        return;
+      }
 
       const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
       const lines = cart.map(item => `• ${item.qty}x ${item.name} — ${formatBRL(item.price * item.qty)}`);
@@ -879,7 +1027,7 @@
         'Pode confirmar a disponibilidade e o prazo de entrega?'
       ].join('\n');
 
-      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      const url = `https://wa.me/${phones[0]}?text=${encodeURIComponent(message)}`;
       window.open(url, '_blank', 'noopener,noreferrer');
     }
 
@@ -923,11 +1071,7 @@
     }
 
     // Inicialização
-    document.addEventListener('DOMContentLoaded', () => {
-      const defaultWaMsg = encodeURIComponent(`Olá, ${STORE_NAME}! Gostaria de atendimento pelo WhatsApp.`);
-      const defaultWaUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${defaultWaMsg}`;
-      document.getElementById('headerWhatsappBtn').href = defaultWaUrl;
-      document.getElementById('heroWhatsappBtn').href = defaultWaUrl;
+    document.addEventListener('DOMContentLoaded', async () => {
 
       document.getElementById('openCartBtn').addEventListener('click', openCart);
       document.getElementById('closeCartBtn').addEventListener('click', closeCart);
@@ -939,8 +1083,7 @@
       bindSearch('searchInputMobile', 'clearSearchMobile');
 
       renderCategories();
-      renderProducts();
-      updateCartUI();
+      await loadStoreProducts();
     });
   </script>
 </body>

@@ -517,9 +517,6 @@
               <p class="admin-muted" style="margin-top:4px">Abra um usuário para ver os anúncios por categoria, acompanhar o plano e ativar ou desativar a Loja Parceira.</p>
             </div>
             <input id="userSearch" class="admin-input admin-search" type="search" placeholder="Filtrar por nome ou e-mail" aria-label="Filtrar usuários por nome ou e-mail" />
-            <select id="userPlanFilter" class="admin-input" aria-label="Filtrar usuários por plano">
-              <option value="all">Todos os planos</option><option value="partner">Lojas Parceiras</option><option value="free">Lojas Grátis</option>
-            </select>
             <select id="userAccountFilter" class="admin-input" aria-label="Filtrar situação da conta">
               <option value="all">Todas as contas</option><option value="active">Ativas</option><option value="suspended">Suspensas</option>
             </select>
@@ -1247,9 +1244,9 @@
         const search = String(body.search || '').trim().toLowerCase();
         const filtered = users.filter(user => {
           const matchesSearch = !search || `${user.name || ''} ${user.email || ''}`.toLowerCase().includes(search);
-          const matchesPlan = body.planFilter === 'all' || (user.plan || 'free') === body.planFilter;
+          const matchesPlan = !body.planFilter || body.planFilter === 'all' || (user.plan || 'free') === body.planFilter;
           const suspended = Boolean(user.is_blocked);
-          const matchesStatus = body.accountFilter === 'all' || suspended === (body.accountFilter === 'suspended');
+          const matchesStatus = !body.accountFilter || body.accountFilter === 'all' || suspended === (body.accountFilter === 'suspended');
           return matchesSearch && matchesPlan && matchesStatus;
         });
         const page = Math.max(1, Number(body.page) || 1);
@@ -1535,7 +1532,6 @@
           action: 'list-users',
           page,
           search: byId('userSearch').value.trim(),
-          planFilter: byId('userPlanFilter').value,
           accountFilter: byId('userAccountFilter').value,
         });
         renderUsers(data.users, data.total, data.hasNext);
@@ -1790,7 +1786,6 @@
       }, 300);
     };
     byId('userSearch').addEventListener('input', scheduleUserSearch);
-    byId('userPlanFilter').addEventListener('change', () => loadUsers(1).catch((error) => showMessage(byId('dashboardMessage'), error.message, true)));
     byId('userAccountFilter').addEventListener('change', () => loadUsers(1).catch((error) => showMessage(byId('dashboardMessage'), error.message, true)));
     byId('previousPage').addEventListener('click', () => {
       if (currentPage > 1) loadUsers(currentPage - 1).catch((error) => showMessage(byId('dashboardMessage'), error.message, true));
@@ -2152,7 +2147,7 @@
         showMessage(
           byId('dashboardMessage'),
           storeType === 'pharmacy'
-            ? 'Conta atualizada para Farmácia; a vitrine mostrará apenas anúncios dessa categoria.'
+            ? 'Conta atualizada para Farmácia; a loja usará o tema Farmanobre com os anúncios desta conta.'
             : 'Conta atualizada para Loja; a vitrine mostrará as categorias disponíveis.',
         );
       } catch (error) {

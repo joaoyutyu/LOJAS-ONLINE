@@ -2556,6 +2556,15 @@
     }
 
     function updateStoreViewUI() {
+      if (hasStoreSlugParam && storeView.mode === 'active' && storeView.storeType === 'pharmacy') {
+        const pharmacyUrl = new URL('./temas/farmacia/farmanobre_farm_cia_loja_online.html', window.location.href);
+        pharmacyUrl.searchParams.set('loja', storeView.slug);
+        if (window.location.pathname !== pharmacyUrl.pathname) {
+          window.location.replace(pharmacyUrl.href);
+          return;
+        }
+      }
+
       const notice = document.getElementById('storeAccessNotice');
       const noticeText = document.getElementById('storeAccessNoticeText');
       const heading = document.getElementById('communityPromoTitle');
