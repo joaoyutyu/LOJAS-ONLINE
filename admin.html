@@ -124,6 +124,8 @@
     .admin-plan-pill-free { color: var(--admin-muted); background: var(--admin-surface-soft); }
     .admin-plan-pill-partner { color: var(--admin-accent); background: var(--admin-accent-soft); }
     .admin-user-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .admin-user-type-control { display: grid; min-width: 128px; gap: 4px; color: var(--admin-muted); font-size: 11px; font-weight: 700; }
+    .admin-user-type-control select { width: 100%; margin-top: 0; padding: 8px 10px; font-size: 12px; }
     .admin-user-ads { min-width: 0; padding: 14px; border: 1px solid var(--admin-border); border-radius: 14px; background: var(--admin-surface-soft); }
     .admin-ad-category + .admin-ad-category { margin-top: 12px; }
     .admin-ad-category { padding: 11px; border: 1px solid var(--admin-border); border-radius: 12px; background: var(--admin-surface); }
@@ -1259,6 +1261,7 @@
           lastSignInAt: user.createdAt,
           bannedUntil: user.is_blocked ? '9999-12-31T23:59:59.999Z' : null,
           plan: user.plan || 'free',
+          storeType: user.store_type === 'pharmacy' ? 'pharmacy' : 'store',
           partnerExpiresAt: null
         }));
         return { users: pageUsers, total: filtered.length, hasNext: page * pageSize < filtered.length };
@@ -1296,6 +1299,16 @@
         user.plan = body.plan === 'partner' ? 'partner' : 'free';
         writeLocalRecords(LOCAL_USERS_KEY, users);
         return { updated: true };
+      }
+      if (body.action === 'set-store-type') {
+        if (body.storeType !== 'store' && body.storeType !== 'pharmacy') {
+          throw new Error('Selecione Loja ou Farmácia para esta conta.');
+        }
+        const user = users.find(item => item.id === body.userId);
+        if (!user) throw new Error('A conta local não foi encontrada.');
+        user.store_type = body.storeType;
+        writeLocalRecords(LOCAL_USERS_KEY, users);
+        return { updated: true, storeType: body.storeType };
       }
       if (body.action === 'list-moderation') {
         const requestedStatus = body.status || 'all';
@@ -1457,6 +1470,7 @@
         ? users.map((user) => {
           const suspended = user.bannedUntil && new Date(user.bannedUntil).getTime() > Date.now();
             const partnerPlan = user.plan === 'partner';
+            const storeType = user.storeType === 'pharmacy' ? 'pharmacy' : 'store';
           const partnerExpiryTime = user.partnerExpiresAt ? new Date(user.partnerExpiresAt).getTime() : null;
           const partnerExpiryWarning = partnerPlan && partnerExpiryTime
           ? partnerExpiryTime <= Date.now()
@@ -1468,12 +1482,13 @@
           const partnerExpiryUrgent = partnerExpiryTime && partnerExpiryTime <= Date.now() + 7 * 86400000;
           const expanded = expandedUserIds.has(user.id);
             const planAction = `<button class="admin-button ${partnerPlan ? 'admin-neutral' : 'admin-primary'}" type="button" data-action="account-plan" data-user-id="${escapeHtml(user.id)}" data-plan="${partnerPlan ? 'free' : 'partner'}">${partnerPlan ? 'Desativar Parceira' : 'Ativar Parceira'}</button>`;
+          const storeTypeControl = `<label class="admin-user-type-control"><span>Tipo da vitrine</span><select class="admin-input" data-action="store-type" data-user-id="${escapeHtml(user.id)}" aria-label="Tipo da vitrine de ${escapeHtml(user.email || 'esta conta')}"><option value="store" ${storeType === 'store' ? 'selected' : ''}>Loja</option><option value="pharmacy" ${storeType === 'pharmacy' ? 'selected' : ''}>Farmácia</option></select></label>`;
           const expiryAction = partnerPlan
           ? `<button class="admin-button admin-neutral" type="button" data-action="plan-expiration" data-user-id="${escapeHtml(user.id)}">Alterar validade</button>`
           : '';
           const accountActions = user.id === currentAdminId
-            ? `<span class="admin-muted">Conta administradora</span>${planAction}${expiryAction}`
-            : `${planAction}${expiryAction}
+            ? `<span class="admin-muted">Conta administradora</span>${storeTypeControl}${planAction}${expiryAction}`
+            : `${storeTypeControl}${planAction}${expiryAction}
                 <button class="admin-button admin-neutral" type="button" data-action="suspension" data-user-id="${escapeHtml(user.id)}" data-suspended="${!suspended}">${suspended ? 'Reativar' : 'Suspender'}</button>
               <button class="admin-button admin-danger" type="button" data-action="delete" data-user-id="${escapeHtml(user.id)}" data-email="${escapeHtml(user.email)}">Excluir conta</button>`;
           const adsContent = expanded
@@ -2074,6 +2089,38 @@
         showMessage(byId('dashboardMessage'), error.message, true);
       } finally {
         button.disabled = false;
+        endPageLoading();
+      }
+    });
+    byId('userList').addEventListener('change', async (event) => {
+      const select = event.target.closest('select[data-action="store-type"]');
+      if (!select) return;
+      const userId = select.dataset.userId;
+      const storeType = select.value;
+      const previousStoreType = currentUsers.find((user) => user.id === userId)?.storeType || 'store';
+      if (storeType !== 'store' && storeType !== 'pharmacy') {
+        select.value = previousStoreType;
+        showMessage(byId('dashboardMessage'), 'Selecione Loja ou Farmácia para esta conta.', true);
+        return;
+      }
+
+      select.disabled = true;
+      beginPageLoading('Atualizando tipo da loja...');
+      try {
+        const result = await callAdmin({ action: 'set-store-type', userId, storeType });
+        if (result.updated !== true) throw new Error('O servidor não confirmou a alteração do tipo da loja.');
+        currentUsers = currentUsers.map((user) => user.id === userId ? { ...user, storeType } : user);
+        showMessage(
+          byId('dashboardMessage'),
+          storeType === 'pharmacy'
+            ? 'Conta atualizada para Farmácia; a vitrine mostrará apenas anúncios dessa categoria.'
+            : 'Conta atualizada para Loja; a vitrine mostrará as categorias disponíveis.',
+        );
+      } catch (error) {
+        select.value = previousStoreType;
+        showMessage(byId('dashboardMessage'), error.message || 'Não foi possível atualizar o tipo da loja.', true);
+      } finally {
+        select.disabled = false;
         endPageLoading();
       }
     });

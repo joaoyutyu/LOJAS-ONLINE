@@ -349,6 +349,24 @@
       background: linear-gradient(110deg, #29243a, #33251f);
     }
 
+    html[data-store-type="pharmacy"] .brand-promo {
+      background: linear-gradient(110deg, #ecfdf5, #f0fdf4);
+      border-color: #86efac;
+    }
+
+    html[data-theme="dark"][data-store-type="pharmacy"] .brand-promo {
+      background: linear-gradient(110deg, #14291f, #193323);
+      border-color: #276749;
+    }
+
+    html[data-store-type="pharmacy"] #communityPromoTitle {
+      color: #166534;
+    }
+
+    html[data-theme="dark"][data-store-type="pharmacy"] #communityPromoTitle {
+      color: #86efac;
+    }
+
     .brand-logo-frame {
       display: inline-flex;
       align-items: center;
@@ -2264,7 +2282,7 @@
     let siteTransitionTimer = null;
     let authMode = 'signin';
     let cloudAds = [];
-    let storeView = { mode: 'loading', userId: null, slug: requestedStoreSlug, name: '' };
+    let storeView = { mode: 'loading', userId: null, slug: requestedStoreSlug, name: '', storeType: 'store' };
     let storeViewRequestId = 0;
     let featuredAdIds = new Set();
     let partnerAccountIds = new Set();
@@ -2507,11 +2525,14 @@
         (!ad.moderationStatus || ad.moderationStatus === 'approved')
       );
       const myAdIds = new Set(myAds.map(ad => ad.id));
-      return [...myAds, ...cloudAds.filter(ad =>
+      const storeAds = [...myAds, ...cloudAds.filter(ad =>
         ad.userId === storeView.userId &&
         ad.moderationStatus === 'approved' &&
         !myAdIds.has(ad.id)
       )];
+      return storeView.storeType === 'pharmacy'
+        ? storeAds.filter(ad => ad.category === 'Farmácia')
+        : storeAds;
     }
 
     function syncLocalAccountProfile(userId) {
@@ -2527,6 +2548,7 @@
         animal_avatar: DEFAULT_PROFILE_AVATAR,
         store_slug: profile.store_slug || null,
         store_name: profile.store_name || null,
+        store_type: profile.store_type === 'pharmacy' ? 'pharmacy' : 'store',
         is_blocked: Boolean(profile.is_blocked)
       };
       profileCache.set(userId, cachedProfile);
@@ -2539,11 +2561,18 @@
       const heading = document.getElementById('communityPromoTitle');
       const subtitle = document.getElementById('communityPromoSubtitle');
       let message = '';
+      const storeType = storeView.mode === 'active' && storeView.storeType === 'pharmacy' ? 'pharmacy' : 'store';
+      if (document.documentElement.dataset.storeType !== storeType) {
+        document.documentElement.dataset.storeType = storeType;
+        renderCategories();
+      }
 
       if (storeView.mode === 'active') {
         const storeName = storeView.name || 'Loja no Clima Bom';
         heading.textContent = storeName;
-        subtitle.textContent = `Produtos e serviços de ${storeName}.`;
+        subtitle.textContent = storeType === 'pharmacy'
+          ? `Farmácia · Produtos e serviços de ${storeName}.`
+          : `Produtos e serviços de ${storeName}.`;
         document.title = `${storeName} — Clima Bom`;
       } else {
         document.title = DEFAULT_PAGE_TITLE;
@@ -2586,7 +2615,7 @@
 
     async function resolveStoreView() {
       const requestId = ++storeViewRequestId;
-      storeView = { mode: 'loading', userId: null, slug: requestedStoreSlug, name: '' };
+      storeView = { mode: 'loading', userId: null, slug: requestedStoreSlug, name: '', storeType: 'store' };
       updateStoreViewUI();
       applyFilters();
 
@@ -2595,21 +2624,22 @@
           if (LOCAL_DEMO_MODE) {
             const profile = getLocalUsers().find(user => user.store_slug === requestedStoreSlug);
             if (!profile) {
-              storeView = { mode: 'not-found', userId: null, slug: requestedStoreSlug, name: '' };
+              storeView = { mode: 'not-found', userId: null, slug: requestedStoreSlug, name: '', storeType: 'store' };
             } else if (profile.is_blocked) {
-              storeView = { mode: 'blocked', userId: null, slug: requestedStoreSlug, name: '' };
+              storeView = { mode: 'blocked', userId: null, slug: requestedStoreSlug, name: '', storeType: 'store' };
             } else {
               storeView = {
                 mode: 'active',
                 userId: profile.id,
                 slug: requestedStoreSlug,
-                name: profile.store_name || profile.name || 'Loja local'
+                name: profile.store_name || profile.name || 'Loja local',
+                storeType: profile.store_type === 'pharmacy' ? 'pharmacy' : 'store'
               };
             }
           } else {
           if (!STORE_SLUG_PATTERN.test(requestedStoreSlug) || !supabaseClient || !profileSchemaReady) {
             if (!STORE_SLUG_PATTERN.test(requestedStoreSlug)) {
-              storeView = { mode: 'not-found', userId: null, slug: requestedStoreSlug, name: '' };
+              storeView = { mode: 'not-found', userId: null, slug: requestedStoreSlug, name: '', storeType: 'store' };
               updateStoreViewUI();
               applyFilters();
               return;
@@ -2626,20 +2656,21 @@
           if (!profile) {
             storeView = { mode: 'not-found', userId: null, slug: requestedStoreSlug, name: '' };
           } else if (profile.store_is_blocked) {
-            storeView = { mode: 'blocked', userId: null, slug: requestedStoreSlug, name: '' };
+            storeView = { mode: 'blocked', userId: null, slug: requestedStoreSlug, name: '', storeType: 'store' };
           } else if (!profile.store_user_id) {
-            storeView = { mode: 'not-found', userId: null, slug: requestedStoreSlug, name: '' };
+            storeView = { mode: 'not-found', userId: null, slug: requestedStoreSlug, name: '', storeType: 'store' };
           } else {
             storeView = {
               mode: 'active',
               userId: profile.store_user_id,
               slug: requestedStoreSlug,
-              name: profile.store_name || 'Loja no Clima Bom'
+              name: profile.store_name || 'Loja no Clima Bom',
+              storeType: profile.store_type === 'pharmacy' ? 'pharmacy' : 'store'
             };
           }
           }
         } else if (!currentUser) {
-          storeView = { mode: 'selection', userId: null, slug: '', name: '' };
+          storeView = { mode: 'selection', userId: null, slug: '', name: '', storeType: 'store' };
         } else if (LOCAL_DEMO_MODE) {
           const userId = currentUser.id;
           const profile = getLocalUserProfile(userId);
@@ -2650,7 +2681,8 @@
               mode: 'active',
               userId,
               slug: profile?.store_slug || '',
-              name: profile?.store_name || currentUser.user_metadata?.full_name || 'Minha loja'
+              name: profile?.store_name || currentUser.user_metadata?.full_name || 'Minha loja',
+              storeType: profile?.store_type === 'pharmacy' ? 'pharmacy' : 'store'
             };
         } else {
           if (!supabaseClient || !profileSchemaReady) {
@@ -2659,7 +2691,7 @@
           const userId = currentUser.id;
           const { data: profile, error } = await supabaseClient
             .from('user_profiles')
-            .select('user_id,store_name,store_slug,is_blocked')
+            .select('user_id,store_name,store_slug,store_type,is_blocked')
             .eq('user_id', userId)
             .maybeSingle();
           if (error) throw error;
@@ -2670,7 +2702,8 @@
               mode: 'active',
               userId,
               slug: profile?.store_slug || '',
-              name: profile?.store_name || getAccountDisplayName()
+              name: profile?.store_name || getAccountDisplayName(),
+              storeType: profile?.store_type === 'pharmacy' ? 'pharmacy' : 'store'
             };
         }
       } catch (error) {
@@ -2742,7 +2775,7 @@
         throw new Error(`Não foi possível verificar a configuração do Supabase (HTTP ${response.status}). Confira a URL, a chave pública e as permissões.`);
       }
       try {
-        const profilesResponse = await fetch(`${supabaseBaseUrl()}/rest/v1/user_profiles?select=user_id,avatar_url,banner_url,animal_avatar,store_slug,store_name,is_blocked&limit=0`, {
+        const profilesResponse = await fetch(`${supabaseBaseUrl()}/rest/v1/user_profiles?select=user_id,avatar_url,banner_url,animal_avatar,store_slug,store_name,store_type,is_blocked&limit=0`, {
           headers: supabaseHeaders()
         });
         if (!profilesResponse.ok) {
@@ -2962,7 +2995,7 @@
           const batch = userIds.slice(offset, offset + 100);
           const { data, error } = await supabaseClient
             .from('user_profiles')
-            .select('user_id,avatar_url,banner_url,animal_avatar,store_slug,store_name')
+            .select('user_id,avatar_url,banner_url,animal_avatar,store_slug,store_name,store_type')
             .in('user_id', batch);
           if (error) throw error;
           const profiles = new Map((data || []).map(profile => [profile.user_id, profile]));
@@ -2972,7 +3005,8 @@
               banner_url: null,
               animal_avatar: DEFAULT_PROFILE_AVATAR,
               store_slug: null,
-              store_name: null
+              store_name: null,
+              store_type: 'store'
             });
           });
         }
@@ -3185,8 +3219,13 @@
     // Render Category Strip
     function renderCategories() {
       const strip = document.getElementById('categoryStrip');
-      strip.innerHTML = CATEGORIES.map(cat => {
-        const active = state.selectedCategory === cat.id;
+      const visibleCategories = storeView.mode === 'active' && storeView.storeType === 'pharmacy'
+        ? CATEGORIES.filter(category => category.id === 'Farmácia')
+        : CATEGORIES;
+      strip.innerHTML = visibleCategories.map(cat => {
+        const active = state.selectedCategory === cat.id ||
+          (storeView.mode === 'active' && storeView.storeType === 'pharmacy' &&
+            state.selectedCategory === 'Todos' && cat.id === 'Farmácia');
         return `
           <button
             onclick="selectCategory('${cat.id}')"
@@ -3832,13 +3871,14 @@
           animal_avatar: DEFAULT_PROFILE_AVATAR,
           store_slug: null,
           store_name: null,
+          store_type: 'store',
           is_blocked: false
         };
         if (LOCAL_DEMO_MODE) return syncLocalAccountProfile(userId) || fallback;
         if (!userId || !supabaseClient || !profileSchemaReady) return fallback;
         const { data, error } = await supabaseClient
           .from('user_profiles')
-          .select('avatar_url,banner_url,animal_avatar,store_slug,store_name,is_blocked')
+          .select('avatar_url,banner_url,animal_avatar,store_slug,store_name,store_type,is_blocked')
           .eq('user_id', userId)
           .maybeSingle();
         if (error) throw error;
@@ -4141,7 +4181,13 @@
             const storeUrl = new URL(window.location.href);
             storeUrl.searchParams.set('loja', storeSlug);
             window.history.replaceState(window.history.state || {}, '', storeUrl.toString());
-            storeView = { mode: 'active', userId, slug: storeSlug, name: storeName };
+            storeView = {
+              mode: 'active',
+              userId,
+              slug: storeSlug,
+              name: storeName,
+              storeType: user.store_type === 'pharmacy' ? 'pharmacy' : 'store'
+            };
             updateStoreViewUI();
           } else if (!hasStoreSlugParam && storeView.userId === userId) {
             storeView = { ...storeView, slug: storeSlug, name: storeName };
@@ -4199,7 +4245,13 @@
           const storeUrl = new URL(window.location.href);
           storeUrl.searchParams.set('loja', data.store_slug);
           window.history.replaceState(window.history.state || {}, '', storeUrl.toString());
-          storeView = { mode: 'active', userId, slug: data.store_slug, name: data.store_name };
+          storeView = {
+            mode: 'active',
+            userId,
+            slug: data.store_slug,
+            name: data.store_name,
+            storeType: data.store_type === 'pharmacy' ? 'pharmacy' : 'store'
+          };
           updateStoreViewUI();
           applyFilters();
         } else if (!hasStoreSlugParam && storeView.userId === userId) {
@@ -4276,7 +4328,7 @@
           animal_avatar: updatedProfile.animal_avatar,
           updated_at: new Date().toISOString()
         }, { onConflict: 'user_id' })
-        .select('avatar_url,banner_url,animal_avatar,store_slug,store_name,is_blocked')
+        .select('avatar_url,banner_url,animal_avatar,store_slug,store_name,store_type,is_blocked')
         .single();
       if (error) throw error;
       profileCache.set(currentUser.id, data);
