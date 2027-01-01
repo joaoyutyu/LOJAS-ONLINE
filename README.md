@@ -12,9 +12,9 @@ Os identificadores são `com.joaoyutyu.climabom` para o app público e `com.joao
 
 ## Configuração do Supabase
 
-O site e o painel estão configurados para o projeto Supabase selecionado (`CLIMA_BOM_LOCAL_DEMO = false` em `index.html` e `admin.html`). Antes de usar, execute `supabase_setup.sql` no projeto escolhido e implante as Edge Functions necessárias. Para voltar ao modo de teste local, defina `CLIMA_BOM_LOCAL_DEMO = true` nos dois arquivos; nesse modo, contas, sessão, lojas, anúncios e fotos ficam apenas no navegador e não são sincronizados entre navegadores ou dispositivos.
+O site e o painel estão configurados para o projeto Supabase selecionado (`CLIMA_BOM_LOCAL_DEMO = false` em `index.html` e `admin.html`). Antes de usar, execute `supabase_setup.sql` no projeto escolhido e implante as Edge Functions necessárias. O modo local (`CLIMA_BOM_LOCAL_DEMO = true`) afeta somente as telas legadas de perfil/admin; a vitrine MultiTema usa Supabase e não autentica contas criadas apenas no navegador.
 
-A vitrine pública fica em `/` (ou `/?loja=slug`) e permite navegar sem login; nela, as opções de entrar e anunciar ficam ocultas. O dono acessa `/?acesso=dono`, que abre a tela de login e habilita a gestão dos anúncios. Esse acesso não mostra favoritos nem chamadas públicas de anúncio; depois de entrar, o botão “Adicionar anúncio” fica no perfil. Na conta do dono, os links público da loja e de acesso do dono podem ser copiados.
+A vitrine pública fica em `/` e mostra os anúncios aprovados de lojas e farmácias sem exigir link por loja ou login. O dono acessa `/?acesso=dono` para entrar; depois do login, o tema da vitrine é carregado pelo tipo da conta. O botão “Perfil e anúncios” abre a gestão compartilhada do perfil e dos anúncios em `/?acesso=dono&painel=1`. O painel administrativo permite criar a conta do dono com e-mail, senha inicial e tipo Loja ou Farmácia.
 
 No Supabase, configure o Site URL de Authentication como `https://joaoyutyu.github.io/LOJAS-ONLINE/` e permita redirects nesse endereço (por exemplo, `https://joaoyutyu.github.io/LOJAS-ONLINE/**`).
 
@@ -22,7 +22,7 @@ Execute o arquivo `supabase_setup.sql` no SQL Editor do projeto Supabase para co
 
 Em um projeto existente, aplique `supabase/migrations/20270101003743_configurable_account_ad_limits.sql` e implante novamente `publish-ad` e `admin-dashboard` para ativar o limite configurável.
 
-Para habilitar as lojas isoladas por URL, aplique `supabase/migrations/20261231193000_store_isolation_and_blocking.sql` antes de implantar o painel atualizado. Para adicionar o tipo de vitrine Loja/Farmácia a um projeto existente, aplique também `supabase/migrations/20261231210500_store_account_type.sql` e implante novamente `admin-dashboard`. O `supabase_setup.sql` contém ambas as estruturas para instalações novas. Lojas do tipo Farmácia abrem `temas/farmacia/farmanobre_farm_cia_loja_online.html` pelo link público `?loja=slug`, carregam o nome e os anúncios aprovados da conta, e mantêm o isolamento por loja. Lojas do tipo Loja continuam na vitrine geral e mostram todas as categorias. Os dois tipos usam o mesmo login e perfil do dono por `index.html?acesso=dono`; a página de Farmácia oferece acesso direto a esse fluxo.
+Para adicionar o tipo de vitrine Loja/Farmácia a um projeto existente, aplique `supabase/migrations/20261231210500_store_account_type.sql` e implante novamente `admin-dashboard`. O `supabase_setup.sql` contém a estrutura para instalações novas. A vitrine principal não exige `?loja=slug`: visitantes veem os anúncios aprovados disponíveis; depois do login, cada dono vê sua própria vitrine no tema atribuído à conta. Os dois tipos compartilham o perfil e a gestão de anúncios em `index.html?acesso=dono&painel=1`.
 
 Implante a função de exclusão de conta com `supabase functions deploy delete-account`. Ela exige uma sessão autenticada e remove anúncios, fotos, perfil, registros de moderação, todos os objetos do Storage pertencentes à conta e a conta de autenticação (incluindo o e-mail ativo).
 

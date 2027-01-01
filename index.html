@@ -8,9 +8,21 @@
   <link rel="icon" type="image/png" href="./imagem/loja-online.png">
   <script>
     window.CLIMA_BOM_LOCAL_DEMO = false;
-    window.CLIMA_BOM_OWNER_ACCESS = new URLSearchParams(window.location.search).get('acesso') === 'dono';
+    const pageParams = new URLSearchParams(window.location.search);
+    window.CLIMA_BOM_OWNER_ACCESS = pageParams.get('acesso') === 'dono';
+    window.CLIMA_BOM_OWNER_PANEL = pageParams.get('painel') === '1';
     document.documentElement.classList.toggle('public-readonly', !window.CLIMA_BOM_OWNER_ACCESS);
     document.documentElement.classList.toggle('owner-access', window.CLIMA_BOM_OWNER_ACCESS);
+    const callbackHash = new URLSearchParams(window.location.hash.slice(1));
+    const hasAuthCallback = ['code', 'type', 'auth', 'error', 'error_description'].some(key =>
+      pageParams.has(key) || callbackHash.has(key)
+    ) || callbackHash.has('access_token');
+    if (!pageParams.has('painel') && !hasAuthCallback) {
+      const storefrontUrl = new URL('./temas/farmacia/plataforma_multi_tema_farm_cia_loja.html', window.location.href);
+      storefrontUrl.search = window.location.search;
+      storefrontUrl.hash = window.location.hash;
+      window.location.replace(storefrontUrl.href);
+    }
   </script>
   <!-- Styles -->
   <link rel="stylesheet" href="./styles.css" />
@@ -2235,6 +2247,7 @@
     const TERMS_OF_USE_VERSION = '2026-12-31-metrics-always-on';
     const LOCAL_DEMO_MODE = window.CLIMA_BOM_LOCAL_DEMO !== false;
     const OWNER_ACCESS_MODE = window.CLIMA_BOM_OWNER_ACCESS === true;
+    const OWNER_PANEL_MODE = window.CLIMA_BOM_OWNER_PANEL === true;
     const STORAGE_LOCAL_USERS = 'olx_climabom_local_users_v1';
     const STORAGE_LOCAL_SESSION = 'olx_climabom_local_session_v1';
     const ANALYTICS_VISITOR_ID_KEY = 'climabom_analytics_visitor_id_v1';
@@ -2518,6 +2531,9 @@
     }
 
     function getAllAds() {
+      if (storeView.mode === 'selection') {
+        return cloudAds.filter(ad => ad.moderationStatus === 'approved');
+      }
       if (storeView.mode !== 'active' || !storeView.userId) return [];
       const myAds = getMyAds().filter(ad =>
         !ad.cloud &&
@@ -2556,15 +2572,6 @@
     }
 
     function updateStoreViewUI() {
-      if (hasStoreSlugParam && storeView.mode === 'active' && storeView.storeType === 'pharmacy') {
-        const pharmacyUrl = new URL('./temas/farmacia/farmanobre_farm_cia_loja_online.html', window.location.href);
-        pharmacyUrl.searchParams.set('loja', storeView.slug);
-        if (window.location.pathname !== pharmacyUrl.pathname) {
-          window.location.replace(pharmacyUrl.href);
-          return;
-        }
-      }
-
       const notice = document.getElementById('storeAccessNotice');
       const noticeText = document.getElementById('storeAccessNoticeText');
       const heading = document.getElementById('communityPromoTitle');
@@ -2607,8 +2614,8 @@
           message = 'Carregando sua loja...';
         } else if (storeView.mode === 'selection') {
           message = OWNER_ACCESS_MODE
-            ? 'Entre na sua conta ou acesse uma loja pelo link para ver os anúncios.'
-            : 'Acesse uma loja pelo link para ver os anúncios.';
+            ? 'Entre na sua conta para abrir o painel do dono.'
+            : '';
         } else if (storeView.mode === 'blocked') {
           message = 'Loja bloqueada.';
           heading.textContent = 'Loja bloqueada';

@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loja Online — Loja e Farmácia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Variáveis dinâmicas de tema aplicadas no <body> via data-theme="farmacia" | "loja" */
+    body[data-theme="farmacia"] {
+      --primary: #C81E1E;
+      --primary-dark: #9B1C1C;
+      --primary-soft: #FEF2F2;
+      --accent: #F59E0B;
+      --accent-dark: #D97706;
+      --accent-soft: #FFFBEB;
+      --hero-bg: linear-gradient(135deg, #C81E1E 0%, #B91C1C 55%, #7F1D1D 100%);
+      --ring: rgba(200, 30, 30, 0.22);
+    }
+
+    body[data-theme="loja"] {
+      --primary: #4F46E5;
+      --primary-dark: #3730A3;
+      --primary-soft: #EEF2FF;
+      --accent: #10B981;
+      --accent-dark: #059669;
+      --accent-soft: #ECFDF5;
+      --hero-bg: linear-gradient(135deg, #312E81 0%, #4F46E5 55%, #0F766E 100%);
+      --ring: rgba(79, 70, 229, 0.22);
+    }
+
+    .theme-primary-bg { background-color: var(--primary); }
+    .theme-primary-dark-bg { background-color: var(--primary-dark); }
+    .theme-primary-text { color: var(--primary); }
+    .theme-primary-soft { background-color: var(--primary-soft); }
+    .theme-accent-bg { background-color: var(--accent); }
+    .theme-accent-text { color: var(--accent-dark); }
+    .theme-hero-bg { background: var(--hero-bg); }
+    .theme-border-primary { border-color: var(--primary); }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up { animation: fadeInUp 0.22s ease-out forwards; }
+  </style>
+</head>
+<body data-theme="loja" class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Barra Superior Dinâmica -->
+  <div id="topBar" class="theme-primary-dark-bg text-white text-xs sm:text-sm py-2 px-4 transition-colors">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-center">
+      <p id="topBarLeft" class="font-medium flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+        <span>Produtos e serviços anunciados por lojas e farmácias</span>
+      </p>
+      <p id="topBarRight" class="text-white/90 text-xs">
+        Conta ativa: <strong id="topBarAccountLabel">Visitante</strong>
+      </p>
+    </div>
+  </div>
+
+  <!-- Header Fixo -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Marca Dinâmica -->
+        <a href="#topo" class="flex items-center gap-2.5 shrink-0">
+          <div id="brandIconBox" class="w-11 h-11 rounded-2xl theme-primary-bg flex items-center justify-center shadow-md text-white transition-colors">
+            <!-- SVG trocado via JS conforme tema -->
+          </div>
+          <div class="leading-tight">
+            <span id="brandName" class="text-lg sm:text-xl font-black tracking-tight theme-primary-text">Loja Online</span>
+            <span id="brandSubtitle" class="block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Lojas e farmácias • Tema Loja</span>
+          </div>
+        </a>
+
+        <!-- Busca Desktop -->
+        <div class="hidden md:flex flex-1 max-w-md relative">
+          <input
+            type="text"
+            id="searchDesktop"
+            placeholder="Buscar produtos da vitrine..."
+            class="w-full pl-10 pr-4 py-2 rounded-full bg-slate-100 border border-transparent focus:bg-white focus:border-slate-300 outline-none text-sm transition-all"
+          />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+        </div>
+
+        <!-- Botões de Ação -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="openLoginBtn"
+            class="px-3.5 py-2 rounded-full border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm transition-all"
+          >
+            Entrar
+          </button>
+
+          <button
+            id="logoutBtn"
+            class="hidden px-3 py-2 rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs sm:text-sm transition-all"
+          >
+            Sair
+          </button>
+
+          <a
+            id="manageAccountBtn"
+            href="../../index.html?acesso=dono&amp;painel=1"
+            class="hidden px-3 py-2 rounded-full border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm transition-all"
+          >
+            Perfil e anúncios
+          </a>
+
+          <a
+            id="openAdminBtn"
+            href="../../admin.html"
+            class="px-3.5 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition-all"
+          >
+            Painel ADM
+          </a>
+
+          <button
+            id="openCartBtn"
+            class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-full theme-primary-bg text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <span id="cartCountBadge" class="inline-flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full bg-white text-slate-900 font-black text-[11px]">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Busca Mobile -->
+      <div class="mt-2.5 md:hidden relative">
+        <input
+          type="text"
+          id="searchMobile"
+          placeholder="Buscar produtos..."
+          class="w-full pl-9 pr-4 py-2 rounded-full bg-slate-100 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-slate-200"
+        />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main id="topo" class="flex-1">
+    <!-- A vitrine pública reúne anúncios aprovados. Donos veem o tema vinculado à sua conta após entrar. -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+      <div class="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-slate-600">
+          <span id="sessionStatusText">Anúncios públicos de lojas e farmácias.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aviso de Conta Bloqueada (quando aplicável) -->
+    <section id="blockedBanner" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+      <div class="bg-rose-50 border border-rose-300 text-rose-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="font-extrabold text-sm">Conta bloqueada pelo administrador</h3>
+          <p id="blockedReasonText" class="text-xs mt-0.5">Esta conta está suspensa e a vitrine foi bloqueada.</p>
+        </div>
+        <button onclick="logoutAccount()" class="px-4 py-2 rounded-xl bg-rose-700 text-white text-xs font-bold shrink-0">
+          Sair da conta
+        </button>
+      </div>
+    </section>
+
+    <!-- Hero Dinâmico por Tema -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+      <div class="theme-hero-bg rounded-3xl text-white p-7 sm:p-10 lg:p-12 shadow-xl relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl space-y-4">
+          <span id="heroBadge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold">
+            Classificados de lojas e farmácias
+          </span>
+          <h1 id="heroTitle" class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+            Encontre produtos e serviços perto de você.
+          </h1>
+          <p id="heroSubtitle" class="text-white/90 text-sm sm:text-base">
+            Veja anúncios publicados por lojas e farmácias. Cada conta recebe seu próprio tema ao entrar.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="#catalogo" class="px-6 py-3 rounded-xl bg-white text-slate-900 font-extrabold text-sm shadow hover:bg-slate-100 transition-colors">
+              Ver Catálogo
+            </a>
+            <button onclick="openLoginModal()" class="px-6 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-sm transition-colors">
+              Entrar na Minha Conta
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categorias -->
+    <section id="catalogo" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-3">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+        <div>
+          <span id="catalogKicker" class="text-xs font-extrabold uppercase tracking-wider theme-primary-text">Vitrine Pública</span>
+          <h2 id="catalogTitle" class="text-2xl sm:text-3xl font-black text-slate-900">Produtos em Destaque</h2>
+        </div>
+        <p id="resultsCounter" class="text-sm text-slate-500 font-medium">0 produtos</p>
+      </div>
+      <div id="categoriesBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2"></div>
+    </section>
+
+    <!-- Grid de Produtos -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+      <div id="emptyProducts" class="hidden text-center py-14 bg-white rounded-3xl border border-dashed border-slate-300">
+        <p class="font-bold text-slate-700">Nenhum produto encontrado para este tema/filtro.</p>
+        <button onclick="resetFilters()" class="mt-3 px-4 py-2 rounded-xl theme-primary-bg text-white text-xs font-bold">
+          Limpar filtros
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="bg-slate-900 text-slate-400 text-xs py-8 px-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <p id="footerDisclaimer">Consulte o anunciante sobre disponibilidade, entrega e condições de venda.</p>
+      <p>Vitrine pública • Contas protegidas pelo Supabase</p>
+    </div>
+  </footer>
+
+  <!-- MODAL: LOGIN DE CONTA -->
+  <div id="loginModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in-up">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-xl font-black text-slate-900">Entrar na Conta</h3>
+          <p class="text-xs text-slate-500">O visual da sua conta é definido pelo administrador.</p>
+        </div>
+        <button onclick="closeLoginModal()" class="p-2 rounded-full hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">E-mail</label>
+          <input id="loginEmail" type="email" required placeholder="ex: farmacia@farmanobre.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-slate-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Senha</label>
+          <input id="loginPassword" type="password" required placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-slate-900" />
+        </div>
+        <p id="loginError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors">
+          Entrar na Vitrine
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- DRAWER: CARRINHO LATERAL -->
+  <div id="cartOverlay" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm hidden"></div>
+  <aside id="cartDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="px-5 py-4 theme-primary-bg text-white flex items-center justify-between">
+      <div>
+        <h3 class="font-black text-base">Carrinho</h3>
+        <p id="cartDrawerSubtitle" class="text-xs text-white/80">0 itens</p>
+      </div>
+      <button id="closeCartBtn" class="p-2 rounded-full hover:bg-white/15 font-bold">✕</button>
+    </div>
+    <div id="cartItems" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+    <div class="p-5 border-t border-slate-200 bg-slate-50 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-slate-700 text-sm">Subtotal</span>
+        <span id="cartSubtotal" class="text-2xl font-black theme-primary-text">R$ 0,00</span>
+      </div>
+      <button id="whatsappCheckoutBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-bold text-sm transition-colors">
+        Enviar Pedido no WhatsApp
+      </button>
+    </div>
+  </aside>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden">
+    <div id="toastText" class="px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-xl"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://ofpmvubwbvfhhbkqcfeo.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_nlMOmw2Nx34UmTVfJkv4Vw_IBm1FoWt';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const PUBLIC_CART_STORAGE_KEY = 'multitema_cart_public_v1';
+
+    const THEME_CONFIG = {
+      farmacia: {
+        label: 'Tema Farmácia',
+        brand: 'Farmanobre',
+        subtitle: 'Farmácia • Saúde & Cuidado',
+        topBar: 'Anúncios publicados pela sua farmácia',
+        heroBadge: 'Farmácia',
+        heroTitle: 'A vitrine da sua farmácia.',
+        heroSubtitle: 'Anúncios da farmácia e contato direto com o anunciante.',
+        kicker: 'Catálogo Farmacêutico',
+        categories: ['Todos'],
+        disclaimer: 'Leia a bula. Se persistirem os sintomas, o médico deverá ser consultado.',
+        icon: '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6V4z" fill="currentColor"/></svg>'
+      },
+      loja: {
+        label: 'Tema Loja',
+        brand: 'Loja Online',
+        subtitle: 'Lojas e farmácias',
+        topBar: 'Anúncios públicos de lojas e farmácias',
+        heroBadge: 'Classificados de lojas e farmácias',
+        heroTitle: 'Encontre produtos e serviços perto de você.',
+        heroSubtitle: 'Veja anúncios publicados por lojas e farmácias. Cada conta recebe seu próprio tema ao entrar.',
+        kicker: 'Vitrine Pública',
+        categories: ['Todos'],
+        disclaimer: 'Consulte o anunciante sobre disponibilidade, entrega e condições de venda.',
+        icon: '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none"><path d="M6 7h12l1 13H5L6 7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 7a3 3 0 016 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+      }
+    };
+
+    function readStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (error) {
+        console.error('Não foi possível ler o carrinho salvo.', error);
+        return fallback;
+      }
+    }
+
+    function writeStorage(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    let currentSession = null;
+    let currentProfile = null;
+    let products = [];
+    let catalogLoadError = '';
+    let authStateRequestId = 0;
+    let activeCartStorageKey = PUBLIC_CART_STORAGE_KEY;
+    let cart = readStorage(activeCartStorageKey, []);
+    if (!Array.isArray(cart)) cart = [];
+    let activeTheme = 'loja';
+    let selectedCategory = 'Todos';
+    let searchQuery = '';
+
+    const formatBRL = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function getActiveAccount() {
+      if (!currentSession || !currentSession.user || !currentProfile) return null;
+      return {
+        id: currentSession.user.id,
+        email: currentSession.user.email || '',
+        storeName: currentProfile.store_name || currentSession.user.user_metadata?.store_name || currentSession.user.email || 'Minha conta',
+        theme: currentProfile.store_type === 'pharmacy' ? 'farmacia' : 'loja',
+        status: currentProfile.is_blocked ? 'blocked' : 'active'
+      };
+    }
+
+    async function syncAuthState(session) {
+      const requestId = ++authStateRequestId;
+      currentSession = session;
+      currentProfile = null;
+      products = [];
+      catalogLoadError = '';
+      activeCartStorageKey = session && session.user
+        ? `multitema_cart_${session.user.id}`
+        : PUBLIC_CART_STORAGE_KEY;
+      cart = readStorage(activeCartStorageKey, []);
+      if (!Array.isArray(cart)) cart = [];
+
+      try {
+        if (session && session.user) {
+          const { data: profile, error: profileError } = await supabaseClient
+            .from('user_profiles')
+            .select('user_id,store_name,store_type,is_blocked')
+            .eq('user_id', session.user.id)
+            .maybeSingle();
+          if (profileError) throw profileError;
+          if (!profile) throw new Error('O perfil desta conta não foi encontrado.');
+          if (requestId !== authStateRequestId) return;
+          currentProfile = profile;
+        }
+
+        const account = getActiveAccount();
+        if (!account || account.status !== 'blocked') {
+          const pageSize = 200;
+          const ads = [];
+          for (let offset = 0; ; offset += pageSize) {
+            let adsQuery = supabaseClient
+              .from('ads')
+              .select('id,user_id,title,category,price,description,location,seller,phone,image_url,image_urls,created_at')
+              .eq('moderation_status', 'approved')
+              .order('created_at', { ascending: false })
+              .order('id', { ascending: true })
+              .range(offset, offset + pageSize - 1);
+            if (account) adsQuery = adsQuery.eq('user_id', account.id);
+            const { data: pageAds, error: adsError } = await adsQuery;
+            if (adsError) throw adsError;
+            ads.push(...(pageAds || []));
+            if (!pageAds || pageAds.length < pageSize) break;
+          }
+
+          const userIds = [...new Set(ads.map(ad => ad.user_id).filter(Boolean))];
+          let profilesByUser = new Map();
+          for (let offset = 0; offset < userIds.length; offset += 100) {
+            const { data: profiles, error: profilesError } = await supabaseClient
+              .from('user_profiles')
+              .select('user_id,store_name,store_type,is_blocked')
+              .in('user_id', userIds.slice(offset, offset + 100));
+            if (profilesError) throw profilesError;
+            for (const profile of profiles || []) profilesByUser.set(profile.user_id, profile);
+          }
+
+          if (requestId !== authStateRequestId) return;
+          products = ads.map(ad => {
+            const profile = profilesByUser.get(ad.user_id);
+            const pharmacy = profile ? profile.store_type === 'pharmacy' : Boolean(account && account.theme === 'farmacia');
+            const images = Array.isArray(ad.image_urls) ? ad.image_urls.filter(Boolean) : [];
+            return {
+              id: ad.id,
+              ownerId: ad.user_id,
+              theme: pharmacy ? 'farmacia' : 'loja',
+              storeName: profile && profile.store_name ? profile.store_name : ad.seller,
+              category: ad.category || 'Geral',
+              name: ad.title,
+              description: ad.description || '',
+              price: Number(ad.price) || 0,
+              phone: ad.phone || '',
+              location: ad.location || '',
+              imageUrl: ad.image_url || images[0] || '',
+              badge: ''
+            };
+          });
+        }
+
+        applyThemeUI();
+      } catch (error) {
+        if (requestId !== authStateRequestId) return;
+        console.error('Não foi possível carregar a conta ou os anúncios.', error);
+        products = [];
+        catalogLoadError = 'Não foi possível carregar os dados. Tente novamente.';
+        applyThemeUI();
+        document.getElementById('sessionStatusText').textContent = catalogLoadError;
+        showToast('Erro ao carregar a vitrine.');
+      }
+    }
+
+    function applyThemeUI() {
+      const account = getActiveAccount();
+      const hasSession = Boolean(currentSession && currentSession.user);
+      const blockedBanner = document.getElementById('blockedBanner');
+
+      if (account) {
+        activeTheme = account.theme;
+        document.getElementById('openLoginBtn').classList.add('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
+        document.getElementById('manageAccountBtn').classList.remove('hidden');
+        document.getElementById('topBarAccountLabel').textContent = `${account.storeName} (${account.email})`;
+        document.getElementById('sessionStatusText').textContent = `Conta conectada: ${account.storeName} • Tema ${THEME_CONFIG[activeTheme].label}.`;
+
+        if (account.status === 'blocked') {
+          blockedBanner.classList.remove('hidden');
+          document.getElementById('blockedReasonText').textContent = `A conta "${account.storeName}" foi bloqueada pelo administrador.`;
+        } else {
+          blockedBanner.classList.add('hidden');
+        }
+      } else if (hasSession) {
+        document.getElementById('openLoginBtn').classList.add('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
+        document.getElementById('manageAccountBtn').classList.add('hidden');
+        document.getElementById('topBarAccountLabel').textContent = currentSession.user.email || 'Conta';
+        blockedBanner.classList.add('hidden');
+      } else {
+        activeTheme = 'loja';
+        document.getElementById('openLoginBtn').classList.remove('hidden');
+        document.getElementById('logoutBtn').classList.add('hidden');
+        document.getElementById('manageAccountBtn').classList.add('hidden');
+        document.getElementById('topBarAccountLabel').textContent = 'Visitante';
+        document.getElementById('sessionStatusText').textContent = 'Anúncios públicos aprovados de lojas e farmácias.';
+        blockedBanner.classList.add('hidden');
+      }
+
+      const cfg = THEME_CONFIG[activeTheme];
+      document.body.setAttribute('data-theme', activeTheme);
+      document.getElementById('brandIconBox').innerHTML = cfg.icon;
+      document.getElementById('brandName').textContent = account ? account.storeName : cfg.brand;
+      document.getElementById('brandSubtitle').textContent = `${cfg.subtitle} • ${cfg.label}`;
+      document.getElementById('topBarLeft').innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span><span>${cfg.topBar}</span>`;
+      document.getElementById('heroBadge').textContent = cfg.heroBadge;
+      document.getElementById('heroTitle').textContent = account && account.status === 'active'
+        ? `${account.storeName} — ${cfg.label}.`
+        : cfg.heroTitle;
+      document.getElementById('heroSubtitle').textContent = cfg.heroSubtitle;
+      document.getElementById('catalogKicker').textContent = cfg.kicker;
+      document.getElementById('footerDisclaimer').textContent = cfg.disclaimer;
+
+      if (selectedCategory !== 'Todos' && !products.some(product => product.category === selectedCategory)) {
+        selectedCategory = 'Todos';
+      }
+
+      renderCategories();
+      renderProducts();
+      renderCart();
+    }
+
+    function renderCategories() {
+      const cats = ['Todos', ...new Set(products.map(product => product.category).filter(Boolean))];
+      document.getElementById('categoriesBar').innerHTML = cats.map(cat => {
+        const active = cat === selectedCategory;
+        return `
+          <button
+            data-category="${escapeHTML(cat)}"
+            class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-all ${
+              active
+                ? 'theme-primary-bg text-white border-transparent shadow-sm'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+            }"
+          >
+            ${escapeHTML(cat)}
+          </button>
+        `;
+      }).join('');
+      document.querySelectorAll('#categoriesBar [data-category]').forEach(button => {
+        button.addEventListener('click', () => selectCategory(button.dataset.category));
+      });
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function resetFilters() {
+      selectedCategory = 'Todos';
+      searchQuery = '';
+      document.getElementById('searchDesktop').value = '';
+      document.getElementById('searchMobile').value = '';
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const account = getActiveAccount();
+      const grid = document.getElementById('productsGrid');
+      const empty = document.getElementById('emptyProducts');
+      const counter = document.getElementById('resultsCounter');
+
+      if (account && account.status === 'blocked') {
+        grid.innerHTML = '';
+        empty.classList.add('hidden');
+        counter.textContent = 'Vitrine bloqueada';
+        return;
+      }
+
+      const q = searchQuery.trim().toLowerCase();
+      const list = products.filter(p => {
+        if (selectedCategory !== 'Todos' && p.category !== selectedCategory) return false;
+        if (q && !p.name.toLowerCase().includes(q) && !p.category.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      counter.textContent = `${list.length} ${list.length === 1 ? 'produto' : 'produtos'}`;
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map(p => `
+        <article class="bg-white rounded-3xl border border-slate-200 hover:shadow-lg transition-all overflow-hidden flex flex-col animate-fade-in-up">
+          <div class="h-36 theme-primary-soft flex items-center justify-center relative p-4">
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white text-slate-700 text-[11px] font-bold shadow-sm">${escapeHTML(p.category)}</span>
+            <div class="w-14 h-14 rounded-2xl bg-white shadow-sm flex items-center justify-center theme-primary-text">
+              ${THEME_CONFIG[p.theme].icon}
+            </div>
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${escapeHTML(p.name)}</h3>
+            <p class="mt-1 text-xs text-slate-500">${escapeHTML(p.storeName)}${p.location ? ` • ${escapeHTML(p.location)}` : ''}</p>
+            ${p.description ? `<p class="mt-2 text-xs text-slate-600 line-clamp-2">${escapeHTML(p.description)}</p>` : ''}
+            <div class="mt-auto pt-4">
+              <div class="flex items-baseline gap-2 mb-3">
+                <span class="text-xl font-black theme-primary-text">${p.price > 0 ? formatBRL(p.price) : 'A combinar'}</span>
+              </div>
+              <button onclick="addToCart('${escapeHTML(p.id)}')" class="w-full py-2.5 rounded-xl theme-primary-bg text-white font-bold text-xs sm:text-sm hover:opacity-95 transition-opacity">
+                Adicionar ao carrinho
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    /* CARRINHO */
+    function addToCart(productId) {
+      const account = getActiveAccount();
+      if (account && account.status === 'blocked') {
+        showToast('Conta bloqueada. Não é possível adicionar itens.');
+        return;
+      }
+      const p = products.find(item => item.id === productId);
+      if (!p) return;
+      if (!String(p.phone || '').replace(/\D/g, '')) {
+        showToast('Este anunciante não tem telefone para contato.');
+        return;
+      }
+      if (cart.length && (
+        cart[0].ownerId !== p.ownerId ||
+        String(cart[0].phone).replace(/\D/g, '') !== String(p.phone).replace(/\D/g, '')
+      )) {
+        showToast('Finalize um pedido por anunciante de cada vez.');
+        return;
+      }
+
+      const existing = cart.find(item => item.id === productId);
+      if (existing) existing.qty += 1;
+      else cart.push({
+        id: p.id,
+        name: p.name,
+        storeName: p.storeName,
+        ownerId: p.ownerId,
+        phone: p.phone,
+        price: p.price,
+        qty: 1
+      });
+
+      writeStorage(activeCartStorageKey, cart);
+      renderCart();
+      showToast('Adicionado ao carrinho!');
+    }
+
+    function changeQty(productId, delta) {
+      const item = cart.find(i => i.id === productId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== productId);
+      writeStorage(activeCartStorageKey, cart);
+      renderCart();
+    }
+
+    function renderCart() {
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+
+      document.getElementById('cartCountBadge').textContent = totalQty;
+      document.getElementById('cartDrawerSubtitle').textContent = `${totalQty} ${totalQty === 1 ? 'item' : 'itens'}`;
+      document.getElementById('cartSubtotal').textContent = formatBRL(subtotal);
+      document.getElementById('whatsappCheckoutBtn').disabled = cart.length === 0;
+
+      const box = document.getElementById('cartItems');
+      if (cart.length === 0) {
+        box.innerHTML = '<p class="text-center text-sm text-slate-400 py-12">Seu carrinho está vazio.</p>';
+        return;
+      }
+
+      box.innerHTML = cart.map(item => `
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-slate-800 truncate">${escapeHTML(item.name)}</p>
+            <p class="text-xs font-extrabold theme-primary-text">${formatBRL(item.price * item.qty)}</p>
+          </div>
+          <div class="inline-flex items-center rounded-lg bg-white border border-slate-200 shrink-0">
+            <button onclick="changeQty('${escapeHTML(item.id)}', -1)" class="w-7 h-7 font-bold">−</button>
+            <span class="w-6 text-center text-xs font-bold">${item.qty}</span>
+            <button onclick="changeQty('${escapeHTML(item.id)}', 1)" class="w-7 h-7 font-bold">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openCart() {
+      document.getElementById('cartOverlay').classList.remove('hidden');
+      requestAnimationFrame(() => document.getElementById('cartDrawer').classList.remove('translate-x-full'));
+    }
+
+    function closeCart() {
+      document.getElementById('cartDrawer').classList.add('translate-x-full');
+      setTimeout(() => document.getElementById('cartOverlay').classList.add('hidden'), 260);
+    }
+
+    function checkoutWhatsApp() {
+      if (cart.length === 0) return;
+      const phone = String(cart[0].phone || '').replace(/\D/g, '');
+      if (!phone) {
+        showToast('O anunciante não possui telefone cadastrado.');
+        return;
+      }
+      const storeLabel = cart[0].storeName || THEME_CONFIG[activeTheme].brand;
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const lines = cart.map(i => `• ${i.qty}x ${i.name} — ${formatBRL(i.price * i.qty)}`);
+      const text = [`Olá, *${storeLabel}*! Pedido:`, '', ...lines, '', `*Subtotal:* ${formatBRL(subtotal)}`].join('\n');
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    /* LOGIN */
+    function openLoginModal() {
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('loginModal').classList.remove('hidden');
+      document.getElementById('loginModal').classList.add('flex');
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal').classList.add('hidden');
+      document.getElementById('loginModal').classList.remove('flex');
+    }
+
+    async function logoutAccount() {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) {
+        console.error('Não foi possível encerrar a sessão.', error);
+        showToast('Não foi possível sair da conta.');
+        return;
+      }
+      showToast('Você saiu da conta.');
+    }
+
+    /* EVENTOS */
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('openLoginBtn').addEventListener('click', openLoginModal);
+      document.getElementById('logoutBtn').addEventListener('click', logoutAccount);
+      document.getElementById('openCartBtn').addEventListener('click', openCart);
+      document.getElementById('closeCartBtn').addEventListener('click', closeCart);
+      document.getElementById('cartOverlay').addEventListener('click', closeCart);
+      document.getElementById('whatsappCheckoutBtn').addEventListener('click', checkoutWhatsApp);
+
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+        const password = document.getElementById('loginPassword').value;
+        const errEl = document.getElementById('loginError');
+
+        try {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+
+          closeLoginModal();
+          selectedCategory = 'Todos';
+          await syncAuthState(data.session);
+          const account = getActiveAccount();
+          if (account && account.status === 'blocked') {
+            showToast('Conta bloqueada pelo administrador.');
+          } else if (account) {
+            showToast(`Bem-vindo, ${account.storeName}!`);
+          }
+        } catch (error) {
+          console.error('Falha ao autenticar conta.', error);
+          errEl.textContent = 'Não foi possível entrar. Confira o e-mail e a senha.';
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      const onSearch = (val) => {
+        searchQuery = val;
+        document.getElementById('searchDesktop').value = val;
+        document.getElementById('searchMobile').value = val;
+        renderProducts();
+      };
+      document.getElementById('searchDesktop').addEventListener('input', (e) => onSearch(e.target.value));
+      document.getElementById('searchMobile').addEventListener('input', (e) => onSearch(e.target.value));
+
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        setTimeout(() => { void syncAuthState(session); }, 0);
+      });
+      supabaseClient.auth.getSession().then(({ data, error }) => {
+        if (error) {
+          console.error('Não foi possível restaurar a sessão.', error);
+          document.getElementById('sessionStatusText').textContent = 'Não foi possível verificar sua sessão.';
+          return;
+        }
+        void syncAuthState(data.session);
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('acesso') === 'dono' && !data.session) openLoginModal();
+      }).catch(error => {
+        console.error('Não foi possível iniciar a sessão.', error);
+        document.getElementById('sessionStatusText').textContent = 'Não foi possível conectar à plataforma.';
+      });
+    });
+  </script>
+</body>
+</html>

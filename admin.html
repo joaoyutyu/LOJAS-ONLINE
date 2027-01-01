@@ -112,6 +112,11 @@
     .admin-list-item:last-child { padding-bottom: 0; border-bottom: 0; }
     .admin-muted { color: var(--admin-muted); font-size: 12px; line-height: 1.5; }
     .admin-users-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .admin-create-store-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; gap: 12px; margin: 14px 0; padding: 16px; border: 1px solid var(--admin-border); border-radius: 14px; background: var(--admin-surface-soft); }
+    .admin-create-store-form[hidden] { display: none; }
+    .admin-create-store-form label { display: grid; gap: 6px; color: var(--admin-muted); font-size: 12px; font-weight: 700; }
+    .admin-create-store-form .admin-input { width: 100%; }
+    .admin-create-store-form [role="status"] { grid-column: 1 / -1; margin: 0; }
     .admin-search { width: min(300px, 100%); margin-top: 0; }
     .admin-user-list { display: grid; gap: 10px; margin-top: 16px; }
     .admin-user-record { display: grid; gap: 8px; min-width: 0; }
@@ -520,7 +525,24 @@
             <select id="userAccountFilter" class="admin-input" aria-label="Filtrar situação da conta">
               <option value="all">Todas as contas</option><option value="active">Ativas</option><option value="suspended">Suspensas</option>
             </select>
+            <button id="toggleCreateStoreForm" class="admin-button admin-primary" type="button" aria-expanded="false">Cadastrar loja</button>
           </div>
+          <form id="createStoreForm" class="admin-create-store-form" hidden>
+            <label>E-mail do dono
+              <input id="createStoreEmail" class="admin-input" type="email" autocomplete="off" maxlength="254" required />
+            </label>
+            <label>Senha inicial
+              <input id="createStorePassword" class="admin-input" type="password" autocomplete="new-password" minlength="8" maxlength="72" required />
+            </label>
+            <label>Tipo da vitrine
+              <select id="createStoreType" class="admin-input" required>
+                <option value="store">Loja</option>
+                <option value="pharmacy">Farmácia</option>
+              </select>
+            </label>
+            <button id="createStoreSubmit" class="admin-button admin-primary" type="submit">Criar conta</button>
+            <p id="createStoreMessage" class="admin-muted" role="status" aria-live="polite"></p>
+          </form>
           <div id="userList" class="admin-user-list" aria-live="polite"></div>
           <div class="admin-pagination">
             <button id="previousPage" class="admin-button admin-neutral" type="button">Anterior</button>
@@ -1232,6 +1254,18 @@
       };
     }
 
+    async function hashLocalAdminPassword(password, salt) {
+      const encoder = new TextEncoder();
+      const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({
+        name: 'PBKDF2',
+        salt: encoder.encode(salt),
+        iterations: 120000,
+        hash: 'SHA-256'
+      }, key, 256);
+      return Array.from(new Uint8Array(bits), byte => byte.toString(16).padStart(2, '0')).join('');
+    }
+
     async function callLocalAdmin(body) {
       const users = readLocalRecords(LOCAL_USERS_KEY);
       const ads = localAdminAds();
@@ -1263,6 +1297,38 @@
           partnerExpiresAt: null
         }));
         return { users: pageUsers, total: filtered.length, hasNext: page * pageSize < filtered.length };
+      }
+      if (body.action === 'create-store-account') {
+        const email = String(body.email || '').trim().toLowerCase();
+        const password = typeof body.password === 'string' ? body.password : '';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+          throw new Error('Informe um e-mail válido.');
+        }
+        if (password.length < 8 || new TextEncoder().encode(password).length > 72) {
+          throw new Error('A senha inicial deve ter entre 8 e 72 bytes.');
+        }
+        if (body.storeType !== 'store' && body.storeType !== 'pharmacy') {
+          throw new Error('Selecione Loja ou Farmácia para esta conta.');
+        }
+        if (users.some(user => String(user.email || '').toLowerCase() === email)) {
+          throw new Error('Já existe uma conta com este e-mail.');
+        }
+        const passwordSalt = crypto.randomUUID();
+        const newUser = {
+          id: crypto.randomUUID(),
+          email,
+          name: email.split('@')[0],
+          passwordSalt,
+          passwordHash: await hashLocalAdminPassword(password, passwordSalt),
+          createdAt: new Date().toISOString(),
+          is_blocked: false,
+          plan: 'free',
+          ad_limit: 50,
+          store_type: body.storeType
+        };
+        users.push(newUser);
+        writeLocalRecords(LOCAL_USERS_KEY, users);
+        return { created: true, user: { id: newUser.id, email, storeType: body.storeType } };
       }
       if (body.action === 'list-user-ads') {
         return {
@@ -1787,6 +1853,38 @@
     };
     byId('userSearch').addEventListener('input', scheduleUserSearch);
     byId('userAccountFilter').addEventListener('change', () => loadUsers(1).catch((error) => showMessage(byId('dashboardMessage'), error.message, true)));
+    byId('toggleCreateStoreForm').addEventListener('click', () => {
+      const form = byId('createStoreForm');
+      form.hidden = !form.hidden;
+      byId('toggleCreateStoreForm').setAttribute('aria-expanded', String(!form.hidden));
+      if (!form.hidden) byId('createStoreEmail').focus();
+    });
+    byId('createStoreForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submit = byId('createStoreSubmit');
+      const message = byId('createStoreMessage');
+      submit.disabled = true;
+      showMessage(message, 'Criando conta...');
+      try {
+        const result = await callAdmin({
+          action: 'create-store-account',
+          email: byId('createStoreEmail').value.trim(),
+          password: byId('createStorePassword').value,
+          storeType: byId('createStoreType').value
+        });
+        if (result.created !== true) throw new Error('O servidor não confirmou a criação da conta.');
+        byId('createStoreForm').reset();
+        showMessage(message, 'Conta criada. Entregue ao dono o e-mail e a senha inicial informada.');
+        await loadUsers(1).catch((error) =>
+          showMessage(byId('dashboardMessage'), `Conta criada, mas a lista não atualizou: ${error.message}`, true)
+        );
+      } catch (error) {
+        showMessage(message, error.message || 'Não foi possível criar a conta.');
+        message.classList.add('admin-alert-error');
+      } finally {
+        submit.disabled = false;
+      }
+    });
     byId('previousPage').addEventListener('click', () => {
       if (currentPage > 1) loadUsers(currentPage - 1).catch((error) => showMessage(byId('dashboardMessage'), error.message, true));
     });

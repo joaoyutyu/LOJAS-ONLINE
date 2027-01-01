@@ -485,6 +485,60 @@ Deno.serve(async (request) => {
       throw new HttpError(400, "Informe uma ação válida para o painel.");
     }
 
+    if (body.action === "create-store-account") {
+      const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+      const password = typeof body.password === "string" ? body.password : "";
+      const storeType = body.storeType;
+      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw new HttpError(400, "Informe um e-mail válido.");
+      }
+      const passwordBytes = new TextEncoder().encode(password).length;
+      if (passwordBytes < 8 || passwordBytes > 72) {
+        throw new HttpError(400, "A senha inicial deve ter entre 8 e 72 bytes.");
+      }
+      if (storeType !== "store" && storeType !== "pharmacy") {
+        throw new HttpError(400, "Selecione Loja ou Farmácia para esta conta.");
+      }
+
+      const { data: createdAccount, error: createError } = await adminClient.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+      });
+      if (createError || !createdAccount.user) {
+        console.error("Falha ao criar conta de loja:", createError);
+        const duplicateEmail = createError?.code === "email_exists" ||
+          /already registered|already exists/i.test(createError?.message || "");
+        throw new HttpError(
+          duplicateEmail ? 409 : 400,
+          duplicateEmail
+            ? "Já existe uma conta com este e-mail."
+            : "Não foi possível criar a conta. Verifique o e-mail e a senha informados.",
+        );
+      }
+
+      const { error: profileError } = await adminClient
+        .from("user_profiles")
+        .upsert({
+          user_id: createdAccount.user.id,
+          store_type: storeType,
+          is_blocked: false,
+        }, { onConflict: "user_id" });
+      if (profileError) {
+        console.error("Falha ao configurar o tipo da nova loja:", profileError);
+        const { error: rollbackError } = await adminClient.auth.admin.deleteUser(createdAccount.user.id);
+        if (rollbackError) {
+          console.error("Falha ao remover a conta após erro na configuração do perfil:", rollbackError);
+        }
+        throw new HttpError(500, "A conta foi iniciada, mas não foi possível configurar seu tipo de vitrine.");
+      }
+
+      return jsonResponse({
+        created: true,
+        user: { id: createdAccount.user.id, email, storeType },
+      });
+    }
+
     if (body.action === "system-metrics") {
       return jsonResponse(await getSystemMetrics(adminClient, supabaseUrl, serviceRoleKey));
     }
