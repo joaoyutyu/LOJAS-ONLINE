@@ -1025,7 +1025,7 @@ Deno.serve(async (request) => {
     if (!adId) {
       const { data: accountPlan, error: accountPlanError } = await adminClient
         .from("account_plans")
-        .select("ad_limit")
+        .select("plan")
         .eq("user_id", userId)
         .maybeSingle();
       if (accountPlanError) {
@@ -1033,8 +1033,8 @@ Deno.serve(async (request) => {
         throw new HttpError(503, "Não foi possível verificar seu plano. Atualize o supabase_setup.sql no projeto.");
       }
 
-      const requestedLimit = Number(accountPlan?.ad_limit);
-      const adLimit = [0, 50, 150].includes(requestedLimit) ? requestedLimit : 50;
+      const plan = accountPlan?.plan === "partner" ? "partner" : "free";
+      const adLimit = plan === "partner" ? 50 : 3;
       const { count, error: adCountError } = await adminClient
         .from("ads")
         .select("id", { count: "exact", head: true })
@@ -1043,8 +1043,12 @@ Deno.serve(async (request) => {
         console.error("Falha ao verificar o limite de anúncios da conta:", adCountError.message);
         throw new HttpError(500, "Não foi possível verificar quantos anúncios sua conta possui.");
       }
-      if (adLimit > 0 && (count || 0) >= adLimit) {
-        throw new HttpError(403, `Esta conta atingiu o limite de ${adLimit} anúncios definido pelo administrador.`, "account_limit_reached");
+      if ((count || 0) >= adLimit) {
+        const code = plan === "partner" ? "partner_plan_limit" : "free_plan_limit";
+        const message = plan === "partner"
+          ? "O Plano Loja Parceira permite até 50 anúncios cadastrados."
+          : "O Plano Loja Grátis permite até 3 anúncios cadastrados. Solicite a mudança para o Plano Loja Parceira para publicar mais.";
+        throw new HttpError(403, message, code);
       }
     }
 
@@ -1158,14 +1162,14 @@ Deno.serve(async (request) => {
     const saveResult = adId
       ? await adminClient.from("ads").update(row).eq("id", adId).eq("user_id", userId).select("*").maybeSingle()
       : await adminClient.from("ads").insert(row).select("*").single();
-    const accountLimitError = saveResult.error?.message.match(/AD_ACCOUNT_LIMIT:(50|150)/);
-    if (accountLimitError) {
-      const adLimit = Number(accountLimitError[1]);
-      throw new HttpError(
-        403,
-        `Esta conta atingiu o limite de ${adLimit} anúncios definido pelo administrador.`,
-        "account_limit_reached",
-      );
+    const planLimitError = saveResult.error?.message.match(/AD_PLAN_LIMIT:(free|partner):(3|50)/);
+    if (planLimitError) {
+      const plan = planLimitError[1];
+      const code = plan === "partner" ? "partner_plan_limit" : "free_plan_limit";
+      const message = plan === "partner"
+        ? "O Plano Loja Parceira permite até 50 anúncios cadastrados."
+        : "O Plano Loja Grátis permite até 3 anúncios cadastrados. Solicite a mudança para o Plano Loja Parceira para publicar mais.";
+      throw new HttpError(403, message, code);
     }
     if (saveResult.error || !saveResult.data) {
       console.error("Falha ao salvar anúncio pendente:", saveResult.error?.message || "registro não encontrado");

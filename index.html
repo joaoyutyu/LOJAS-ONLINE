@@ -3,27 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Loja Online — Classificados de Maceió, AL</title>
-  <meta name="description" content="Compre, venda e encontre serviços na Loja Online, em Maceió.">
-  <link rel="icon" type="image/png" href="./imagem/loja-online.png">
-  <script>
-    window.CLIMA_BOM_LOCAL_DEMO = false;
-    const pageParams = new URLSearchParams(window.location.search);
-    window.CLIMA_BOM_OWNER_ACCESS = pageParams.get('acesso') === 'dono';
-    window.CLIMA_BOM_OWNER_PANEL = pageParams.get('painel') === '1';
-    document.documentElement.classList.toggle('public-readonly', !window.CLIMA_BOM_OWNER_ACCESS);
-    document.documentElement.classList.toggle('owner-access', window.CLIMA_BOM_OWNER_ACCESS);
-    const callbackHash = new URLSearchParams(window.location.hash.slice(1));
-    const hasAuthCallback = ['code', 'type', 'auth', 'error', 'error_description'].some(key =>
-      pageParams.has(key) || callbackHash.has(key)
-    ) || callbackHash.has('access_token');
-    if (!pageParams.has('painel') && !hasAuthCallback) {
-      const storefrontUrl = new URL('./temas/farmacia/plataforma_multi_tema_farm_cia_loja.html', window.location.href);
-      storefrontUrl.search = window.location.search;
-      storefrontUrl.hash = window.location.hash;
-      window.location.replace(storefrontUrl.href);
-    }
-  </script>
+  <title>Clima Bom Compra e Venda — Maceió, AL</title>
+  <meta name="description" content="Compre, venda e encontre serviços locais no Clima Bom, em Maceió.">
+  <link rel="icon" type="image/png" href="./imagem/1.png">
   <!-- Styles -->
   <link rel="stylesheet" href="./styles.css" />
   <!-- Google Fonts: Inter -->
@@ -32,20 +14,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    if (!window.CLIMA_BOM_LOCAL_DEMO) {
-      document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');
-    }
-  </script>
+  <!-- Supabase Auth -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    html.public-readonly [data-owner-only] {
-      display: none !important;
-    }
-
-    html.owner-access [data-marketplace-only] {
-      display: none !important;
-    }
-
     body {
       font-family: 'Inter', sans-serif;
       background-color: #F7F6FB;
@@ -359,24 +330,6 @@
 
     html[data-theme="dark"] .brand-promo {
       background: linear-gradient(110deg, #29243a, #33251f);
-    }
-
-    html[data-store-type="pharmacy"] .brand-promo {
-      background: linear-gradient(110deg, #ecfdf5, #f0fdf4);
-      border-color: #86efac;
-    }
-
-    html[data-theme="dark"][data-store-type="pharmacy"] .brand-promo {
-      background: linear-gradient(110deg, #14291f, #193323);
-      border-color: #276749;
-    }
-
-    html[data-store-type="pharmacy"] #communityPromoTitle {
-      color: #166534;
-    }
-
-    html[data-theme="dark"][data-store-type="pharmacy"] #communityPromoTitle {
-      color: #86efac;
     }
 
     .brand-logo-frame {
@@ -1321,9 +1274,9 @@
       <div class="flex items-center justify-between h-20 sm:h-24 gap-3 sm:gap-4">
         
         <!-- Logo -->
-        <a href="#" onclick="resetFilters(); return false;" class="brand-logo-link flex items-center shrink-0" aria-label="Loja Online - início">
+        <a href="#" onclick="resetFilters(); return false;" class="brand-logo-link flex items-center shrink-0" aria-label="Clima Bom Compra e Venda - início">
           <span class="brand-logo-frame">
-            <img src="./imagem/loja-online.png" alt="Loja Online" class="w-[130px] sm:w-[162px] h-auto object-contain" />
+            <img src="./imagem/1.png" alt="Clima Bom Compra e Venda" class="w-[130px] sm:w-[162px] h-auto object-contain" />
           </span>
         </a>
 
@@ -1345,9 +1298,9 @@
               id="locationSelectDesktop"
               onchange="syncLocation(this.value)"
               class="bg-transparent text-xs font-medium text-clima-dark py-2.5 pr-1 outline-none cursor-pointer max-w-[165px]"
-              aria-label="Filtrar por localidade"
+              aria-label="Filtrar por localidade no Clima Bom"
             >
-              <option value="Todos">Todas as localidades</option>
+              <option value="Todos">Todo o Clima Bom</option>
               <option value="Clima Bom I">Clima Bom I</option>
               <option value="Clima Bom II">Clima Bom II</option>
               <option value="Conjunto Rosane Collor">Conj. Rosane Collor</option>
@@ -1380,7 +1333,6 @@
 
           <button
             id="accountButton"
-            data-owner-only
             type="button"
             onclick="openAuthModal()"
             class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-clima-dark hover:bg-purple-50 hover:text-clima-purple transition-colors text-xs sm:text-sm font-medium"
@@ -1392,7 +1344,6 @@
 
           <!-- Favoritos -->
           <button
-            data-marketplace-only
             onclick="openSavedModal('favorites')"
             class="hidden md:flex relative items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-clima-dark hover:bg-purple-50 hover:text-clima-purple transition-colors text-xs sm:text-sm font-medium"
             title="Meus Favoritos"
@@ -1402,16 +1353,6 @@
             <span id="favCountBadge" class="hidden absolute -top-0.5 -right-0.5 bg-clima-purple text-white text-[10px] font-bold w-4 h-4 rounded-full items-center justify-center">0</span>
           </button>
 
-          <!-- Anunciar grátis CTA -->
-          <button
-            data-owner-only
-            data-marketplace-only
-            onclick="openCreateModal()"
-            class="hidden md:flex items-center gap-1.5 bg-clima-orange hover:bg-clima-orange-dark text-white font-bold text-xs sm:text-sm px-3 sm:px-5 py-2.5 rounded-full shadow-sm hover:shadow transition-all active:scale-95"
-          >
-            <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i>
-            <span class="whitespace-nowrap">Anunciar grátis</span>
-          </button>
         </div>
       </div>
 
@@ -1422,22 +1363,13 @@
             type="text"
             id="searchInputMobile"
             oninput="syncSearch(this.value)"
-            placeholder="Buscar produtos e serviços..."
+            placeholder="Buscar no Clima Bom..."
             class="flex-1 px-3 py-2.5 bg-transparent text-sm outline-none"
           />
           <button onclick="applyFilters()" class="bg-clima-purple text-white px-3.5 py-2.5" aria-label="Buscar">
             <i data-lucide="search" class="w-4 h-4"></i>
           </button>
         </div>
-        <button
-          data-owner-only
-          data-marketplace-only
-          onclick="openCreateModal()"
-          class="w-full flex items-center justify-center gap-2 bg-clima-orange hover:bg-clima-orange-dark text-white font-bold text-sm px-4 py-2.5 rounded-xl"
-        >
-          <i data-lucide="plus-circle" class="w-4 h-4"></i>
-          Anunciar grátis
-        </button>
         <div class="flex items-center gap-2">
           <div class="location-select-wrap flex-1 min-w-0 flex items-center border border-gray-200 rounded-lg px-2.5 py-1.5">
             <i data-lucide="map-pin" class="w-3.5 h-3.5 text-clima-purple mr-1.5 shrink-0"></i>
@@ -1446,7 +1378,7 @@
               onchange="syncLocation(this.value)"
               class="w-full min-w-0 bg-transparent text-xs font-medium text-clima-dark outline-none"
             >
-              <option value="Todos">Todas as localidades</option>
+              <option value="Todos">Todo o Clima Bom</option>
               <option value="Clima Bom I">Clima Bom I</option>
               <option value="Clima Bom II">Clima Bom II</option>
               <option value="Conjunto Rosane Collor">Conj. Rosane Collor</option>
@@ -1457,7 +1389,6 @@
             </select>
           </div>
           <button
-            data-marketplace-only
             onclick="openSavedModal('favorites')"
             class="flex items-center justify-center w-9 h-9 bg-white border border-gray-300 rounded-lg text-clima-dark"
             title="Meus Favoritos"
@@ -1491,17 +1422,6 @@
             <p id="communityPromoNotice" class="hidden text-xs font-semibold text-clima-purple mt-1" role="status"></p>
           </div>
         </div>
-        <a
-          id="communityPromoButton"
-          data-owner-only
-          data-marketplace-only
-          href="#"
-          data-create-action="true"
-          onclick="return handleCommunityPromoClick(event)"
-          class="bg-clima-orange hover:bg-clima-orange-dark text-white text-sm font-bold px-5 py-2.5 rounded-full shadow transition-transform active:scale-95 shrink-0"
-        >
-          Publicar agora
-        </a>
       </div>
 
       <!-- Interactive Category Strip -->
@@ -1513,10 +1433,6 @@
 
   <!-- ==================== MAIN CONTENT ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6">
-
-    <div id="storeAccessNotice" class="hidden mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900" role="status" aria-live="polite">
-      <p id="storeAccessNoticeText"></p>
-    </div>
 
     <!-- Filter & Sort Bar -->
     <div id="filterBar" class="bg-white rounded-2xl border border-clima-border p-3 sm:p-4 mb-5 shadow-sm hidden md:flex flex-wrap items-center justify-between gap-3">
@@ -1575,7 +1491,7 @@
     <!-- Results Header -->
     <div class="flex items-center justify-between mb-4">
       <div>
-        <h2 id="resultsTitle" class="text-base sm:text-xl font-bold text-clima-dark">Anúncios na Loja Online</h2>
+        <h2 id="resultsTitle" class="text-base sm:text-xl font-bold text-clima-dark">Anúncios no Clima Bom</h2>
         <p id="resultsCount" class="text-xs text-clima-muted mt-0.5">Carregando anúncios...</p>
       </div>
       <div class="hidden sm:flex items-center gap-1.5 text-xs font-medium text-clima-green bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
@@ -1594,14 +1510,11 @@
       <div class="w-16 h-16 rounded-full bg-purple-50 flex items-center justify-center mb-4">
         <i data-lucide="search-x" class="w-8 h-8 text-clima-purple"></i>
       </div>
-      <h3 id="emptyStateTitle" class="text-lg font-bold text-clima-dark">Nenhum anúncio encontrado</h3>
-      <p id="emptyStateDescription" class="text-sm text-clima-muted max-w-sm mt-1">Tente buscar com outras palavras, mudar a localidade ou limpar os filtros de preço.</p>
+      <h3 class="text-lg font-bold text-clima-dark">Nenhum anúncio encontrado</h3>
+      <p class="text-sm text-clima-muted max-w-sm mt-1">Tente buscar com outras palavras, mudar a região do Clima Bom ou limpar os filtros de preço.</p>
       <div class="flex flex-wrap justify-center gap-2 mt-5">
         <button onclick="resetFilters()" class="px-4 py-2 rounded-xl border border-clima-purple text-clima-purple font-semibold text-sm hover:bg-purple-50 transition-colors">
           Limpar filtros
-        </button>
-        <button data-owner-only data-marketplace-only onclick="openCreateModal()" class="px-4 py-2 rounded-xl bg-clima-orange text-white font-semibold text-sm hover:bg-clima-orange-dark transition-colors">
-          Anunciar grátis
         </button>
       </div>
     </div>
@@ -1613,7 +1526,7 @@
       <div class="site-footer-main">
         <div class="site-footer-brand">
           <span class="brand-logo-frame">
-            <img src="./imagem/loja-online.png" alt="Loja Online" class="w-[130px] h-auto object-contain" />
+            <img src="./imagem/1.png" alt="Clima Bom Compra e Venda" class="w-[130px] h-auto object-contain" />
           </span>
           <div class="site-footer-brand-copy">
             <p class="text-sm font-semibold text-clima-dark">Classificados locais de Maceió, AL</p>
@@ -1621,7 +1534,7 @@
           </div>
         </div>
         <div class="site-footer-copyright">
-          <span>© 2027 Loja Online</span>
+          <span>© 2027 Clima Bom Compra e Venda</span>
         </div>
       </div>
       <div class="site-footer-security">
@@ -1662,7 +1575,6 @@
             <span id="detailImageCounter" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/65 px-2.5 py-1 text-xs font-semibold text-white" aria-live="polite"></span>
             <button
               id="detailFavBtn"
-              data-marketplace-only
               onclick="toggleFavoriteFromDetail()"
               class="absolute top-3 right-3 w-10 h-10 rounded-full bg-white/95 shadow-md flex items-center justify-center hover:scale-105 transition-transform"
               title="Favoritar anúncio"
@@ -1678,7 +1590,7 @@
               <h2 id="detailTitle" class="text-lg sm:text-xl font-bold text-clima-dark mt-1 leading-snug">Título do Anúncio</h2>
 
               <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-clima-muted mt-3">
-                <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-clima-purple"></i> <span id="detailLocation">Maceió</span>, Maceió - AL</span>
+                <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-clima-purple"></i> <span id="detailLocation">Clima Bom</span>, Maceió - AL</span>
                 <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-gray-400"></i> <span id="detailTime">Hoje</span></span>
               </div>
 
@@ -1764,7 +1676,7 @@
       <!-- Header -->
       <div class="bg-clima-purple text-white px-5 py-4 flex items-center justify-between shrink-0">
         <div>
-          <h2 class="text-lg font-extrabold">Anunciar grátis na Loja Online</h2>
+          <h2 class="text-lg font-extrabold">Anunciar grátis no Clima Bom</h2>
           <p class="text-xs text-purple-100">Seu anúncio aparece na hora para os vizinhos do bairro!</p>
         </div>
         <button onclick="goBackFromModal()" class="p-1.5 rounded-full hover:bg-white/15 text-white transition-colors" aria-label="Voltar à tela anterior">
@@ -1840,7 +1752,7 @@
         <!-- Location & Seller Info -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           <div>
-            <label class="block text-xs font-bold text-clima-dark mb-1">Localidade *</label>
+            <label class="block text-xs font-bold text-clima-dark mb-1">Região no Clima Bom *</label>
             <select
               id="adLocation"
               required
@@ -1914,7 +1826,7 @@
             <i data-lucide="shield-check" class="w-5 h-5"></i>
           </span>
           <div class="min-w-0">
-            <p id="authEyebrow" class="text-[10px] font-bold uppercase tracking-[0.16em] text-clima-purple mb-1">Loja Online</p>
+            <p id="authEyebrow" class="text-[10px] font-bold uppercase tracking-[0.16em] text-clima-purple mb-1">Clima Bom</p>
             <h2 id="authTitle" class="text-lg sm:text-xl font-bold tracking-tight text-clima-dark">Entrar na sua conta</h2>
             <p id="authSubtitle" class="text-xs sm:text-sm text-clima-muted mt-1">Gerencie seus anúncios com segurança.</p>
           </div>
@@ -1981,25 +1893,38 @@
             </div>
           </section>
 
-          <section aria-label="Loja online" class="mt-4 rounded-xl border border-clima-border bg-white p-3">
-            <form id="accountStoreForm" onsubmit="saveAccountStore(event)">
-              <label for="accountStoreName" class="block text-xs font-semibold text-clima-dark">Nome da loja</label>
-              <div class="mt-2 flex gap-2">
-                <input id="accountStoreName" type="text" minlength="2" maxlength="80" required class="auth-input min-w-0 flex-1 rounded-lg px-3 py-2 text-sm outline-none" placeholder="Ex.: Loja da Maria" />
-                <button id="saveAccountStoreButton" type="submit" class="shrink-0 rounded-lg bg-clima-purple px-3 py-2 text-xs font-semibold text-white hover:opacity-90">Salvar</button>
-              </div>
-            </form>
-            <label for="accountStoreLink" class="mt-3 block text-xs font-semibold text-clima-dark">Link público da loja</label>
-            <div class="mt-2 flex gap-2">
-              <input id="accountStoreLink" type="url" readonly class="auth-input min-w-0 flex-1 rounded-lg px-3 py-2 text-xs outline-none" placeholder="Salve o nome para gerar o link" />
-              <button id="copyAccountStoreLinkButton" type="button" onclick="copyAccountLink('accountStoreLink', 'Link da loja copiado.')" disabled class="shrink-0 rounded-lg bg-clima-green px-3 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">Copiar</button>
-            </div>
-            <label for="accountOwnerAccessLink" class="mt-3 block text-xs font-semibold text-clima-dark">Link de acesso do dono (abre o login)</label>
-            <div class="mt-2 flex gap-2">
-              <input id="accountOwnerAccessLink" type="url" readonly class="auth-input min-w-0 flex-1 rounded-lg px-3 py-2 text-xs outline-none" />
-              <button type="button" onclick="copyAccountLink('accountOwnerAccessLink', 'Link de acesso do dono copiado.')" class="shrink-0 rounded-lg bg-clima-purple px-3 py-2 text-xs font-semibold text-white">Copiar</button>
-            </div>
-            <p id="accountStoreStatus" class="hidden mt-2 text-xs" role="status" aria-live="polite"></p>
+          <button type="button" onclick="openSellMoreModal()" class="profile-action" aria-haspopup="dialog">
+            <span class="profile-action-icon">
+              <i data-lucide="trending-up" class="w-5 h-5"></i>
+            </span>
+            <span class="profile-action-copy">
+              <span class="profile-action-title">Monetização</span>
+              <span class="profile-action-description">Conheça os planos para sua loja no Clima Bom.</span>
+            </span>
+            <i data-lucide="chevron-right" class="profile-action-arrow"></i>
+          </button>
+
+          <section id="partnerStoreActions" class="hidden space-y-2" aria-label="Publicar na Loja Parceira">
+            <button type="button" onclick="openCreateModal()" class="profile-action">
+              <span class="profile-action-icon">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+              </span>
+              <span class="profile-action-copy">
+                <span class="profile-action-title">Anunciar grátis</span>
+                <span class="profile-action-description">Cadastre um produto ou serviço na sua loja.</span>
+              </span>
+              <i data-lucide="chevron-right" class="profile-action-arrow"></i>
+            </button>
+            <button type="button" onclick="openCreateModal()" class="profile-action">
+              <span class="profile-action-icon">
+                <i data-lucide="megaphone" class="w-5 h-5"></i>
+              </span>
+              <span class="profile-action-copy">
+                <span class="profile-action-title">Publicar agora</span>
+                <span class="profile-action-description">Publique um novo anúncio na sua loja.</span>
+              </span>
+              <i data-lucide="chevron-right" class="profile-action-arrow"></i>
+            </button>
           </section>
 
           <button id="partnerDashboardButton" type="button" onclick="closeAuthModal(); openSavedModal('myads')" class="profile-action hidden">
@@ -2008,18 +1933,7 @@
             </span>
             <span class="profile-action-copy">
               <span class="profile-action-title">Painel Loja Parceira</span>
-              <span class="profile-action-description">Gerencie seus anúncios e turbinadas.</span>
-            </span>
-            <i data-lucide="chevron-right" class="profile-action-arrow"></i>
-          </button>
-
-          <button id="profileAddAdButton" type="button" onclick="closeAuthModal(); openCreateModal()" class="profile-action">
-            <span class="profile-action-icon">
-              <i data-lucide="plus-circle" class="w-5 h-5"></i>
-            </span>
-            <span class="profile-action-copy">
-              <span class="profile-action-title">Adicionar anúncio</span>
-              <span class="profile-action-description">Publique um produto ou serviço na sua loja.</span>
+              <span class="profile-action-description">Gerencie até 50 anúncios e suas turbinadas.</span>
             </span>
             <i data-lucide="chevron-right" class="profile-action-arrow"></i>
           </button>
@@ -2088,11 +2002,11 @@
             <details class="mt-2 text-xs">
               <summary class="cursor-pointer font-semibold text-clima-purple">Ler Termos de Uso</summary>
               <div class="mt-2 max-h-40 space-y-2 overflow-y-auto pr-1 text-clima-muted leading-relaxed">
-                <p><strong class="text-clima-dark">1. O que a plataforma faz.</strong> A Loja Online oferece um espaço para publicar anúncios locais e facilitar o contato entre as pessoas. A plataforma não compra nem vende os itens anunciados, não negocia em nome dos usuários, não recebe pagamentos e não organiza entregas.</p>
-                <p><strong class="text-clima-dark">2. Negociações entre usuários.</strong> A negociação, o pagamento, a retirada ou entrega e qualquer acordo são combinados diretamente entre anunciante e interessado, fora da plataforma. A Loja Online não participa nem controla esses acordos e não garante a condição, a origem, a disponibilidade ou a entrega do produto ou serviço.</p>
+                <p><strong class="text-clima-dark">1. O que a plataforma faz.</strong> O Clima Bom oferece um espaço para publicar anúncios locais e facilitar o contato entre as pessoas. A plataforma não compra nem vende os itens anunciados, não negocia em nome dos usuários, não recebe pagamentos e não organiza entregas.</p>
+                <p><strong class="text-clima-dark">2. Negociações entre usuários.</strong> A negociação, o pagamento, a retirada ou entrega e qualquer acordo são combinados diretamente entre anunciante e interessado, fora da plataforma. O Clima Bom não participa nem controla esses acordos e não garante a condição, a origem, a disponibilidade ou a entrega do produto ou serviço.</p>
                 <p><strong class="text-clima-dark">3. Cuidados nas negociações.</strong> Confira o produto, o preço e as condições antes de fechar. Desconfie de pedidos de pagamento antecipado, links suspeitos e solicitações de senhas ou códigos. Prefira encontrar-se em local público e seguro e só pague depois de verificar o item.</p>
                 <p><strong class="text-clima-dark">4. Responsabilidade pelo anúncio.</strong> Quem anuncia deve fornecer informações verdadeiras, ter autorização para anunciar o item ou serviço e respeitar a lei. Não publique conteúdo ilegal, enganoso, fraudulento, ofensivo ou que viole direitos de outras pessoas.</p>
-                <p><strong class="text-clima-dark">5. Análise e denúncias.</strong> Os anúncios são publicados após o envio, sem verificação automática prévia. A equipe pode analisá-los depois da publicação e remover anúncios ou restringir contas que violem estes termos. Denúncias ajudam a equipe, mas não garantem que todo problema seja detectado.</p>
+                <p><strong class="text-clima-dark">5. Moderação e denúncias.</strong> Os anúncios podem passar por verificação automática e análise da equipe. A verificação não confirma a identidade do anunciante nem garante a segurança ou qualidade da oferta. O Clima Bom pode remover anúncios ou restringir contas que violem estes termos; denúncias ajudam a equipe, mas não garantem que todo problema seja detectado.</p>
                 <p><strong class="text-clima-dark">6. Métricas de uso.</strong> Registramos visitas e visualizações por dia usando um identificador aleatório armazenado neste navegador. Esses eventos não incluem nome, contato ou endereço IP e são mantidos por até 90 dias.</p>
                 <p>Estes termos não substituem os direitos garantidos pela legislação aplicável.</p>
               </div>
@@ -2123,7 +2037,7 @@
       <span id="emailConfirmationIcon" class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-clima-green">
         <i data-lucide="mail-check" class="h-8 w-8"></i>
       </span>
-      <p class="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-clima-purple">Loja Online</p>
+      <p class="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-clima-purple">Clima Bom</p>
       <h1 id="emailConfirmationTitle" class="text-2xl font-extrabold text-clima-dark">E-mail confirmado!</h1>
       <p id="emailConfirmationMessage" class="mt-3 text-sm leading-relaxed text-clima-muted"></p>
       <button id="emailConfirmationButton" type="button" onclick="closeEmailConfirmationScreen()" class="mt-6 w-full rounded-xl bg-clima-orange px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-clima-orange-dark">
@@ -2144,10 +2058,10 @@
           </button>
         </div>
         <div class="flex gap-4">
-          <button id="tabFavorites" data-marketplace-only onclick="switchSavedTab('favorites')" class="pb-2.5 text-sm font-bold border-b-2 border-clima-purple text-clima-purple flex items-center gap-1.5">
+          <button id="tabFavorites" onclick="switchSavedTab('favorites')" class="pb-2.5 text-sm font-bold border-b-2 border-clima-purple text-clima-purple flex items-center gap-1.5">
             <i data-lucide="heart" class="w-4 h-4"></i> Favoritos
           </button>
-          <button id="tabMyAds" data-owner-only onclick="switchSavedTab('myads')" class="pb-2.5 text-sm font-semibold border-b-2 border-transparent text-clima-muted hover:text-clima-dark flex items-center gap-1.5">
+          <button id="tabMyAds" onclick="switchSavedTab('myads')" class="pb-2.5 text-sm font-semibold border-b-2 border-transparent text-clima-muted hover:text-clima-dark flex items-center gap-1.5">
             <i data-lucide="layout-list" class="w-4 h-4"></i> Meus Anúncios
           </button>
         </div>
@@ -2190,7 +2104,7 @@
       <div class="mx-auto max-w-3xl">
         <header class="flex items-start justify-between gap-4 border-b border-clima-border pb-4">
           <div>
-            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-clima-purple">Loja Online</p>
+            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-clima-purple">Clima Bom</p>
             <h2 id="sellMoreTitle" class="mt-1 text-xl font-extrabold text-clima-dark">Monetização</h2>
           </div>
           <button type="button" onclick="goBackFromModal()" class="rounded-full p-2 text-gray-500 hover:bg-gray-100" aria-label="Voltar à tela anterior">
@@ -2208,7 +2122,7 @@
               <span class="shrink-0 text-sm font-extrabold text-clima-purple">R$ 0/mês</span>
             </span>
             <ul class="mt-3 space-y-2 text-sm leading-relaxed text-clima-muted">
-              <li>O limite de anúncios é definido pelo administrador para cada conta.</li>
+              <li>Perfil ativo, limitado a até 3 produtos ou serviços cadastrados.</li>
               <li>Aparece na ordem normal, abaixo das lojas parceiras.</li>
             </ul>
           </label>
@@ -2219,7 +2133,7 @@
               <span class="shrink-0 text-sm font-extrabold text-clima-purple">R$ 39,90/mês</span>
             </span>
             <ul class="mt-3 space-y-2 text-sm leading-relaxed text-clima-muted">
-              <li>O limite de anúncios da conta é definido pelo administrador.</li>
+              <li>Catálogo com até 50 produtos, peças de roupa, serviços e outros itens no perfil.</li>
               <li>Selo “Verificado” ✓.</li>
               <li>Destaque no topo da aba inicial.</li>
               <li>2 turbinadas grátis por mês, com duração de 3 dias cada, para destacar produtos ou promoções no topo da página inicial.</li>
@@ -2245,23 +2159,15 @@
     const STORAGE_FAVS = 'olx_climabom_favs_v1';
     const STORAGE_THEME = 'olx_climabom_theme_v1';
     const TERMS_OF_USE_VERSION = '2026-12-31-metrics-always-on';
-    const LOCAL_DEMO_MODE = window.CLIMA_BOM_LOCAL_DEMO !== false;
-    const OWNER_ACCESS_MODE = window.CLIMA_BOM_OWNER_ACCESS === true;
-    const OWNER_PANEL_MODE = window.CLIMA_BOM_OWNER_PANEL === true;
-    const STORAGE_LOCAL_USERS = 'olx_climabom_local_users_v1';
-    const STORAGE_LOCAL_SESSION = 'olx_climabom_local_session_v1';
     const ANALYTICS_VISITOR_ID_KEY = 'climabom_analytics_visitor_id_v1';
-    const SUPABASE_URL = 'https://ofpmvubwbvfhhbkqcfeo.supabase.co'; // Project URL root; omit /rest/v1/
-    const SUPABASE_ANON_KEY = 'sb_publishable_nlMOmw2Nx34UmTVfJkv4Vw_IBm1FoWt'; // Public publishable key; never put the secret key here
+    const SUPABASE_URL = 'https://xnokiwccbzvmrajtzzuz.supabase.co'; // Supabase project URL (Project Settings > API)
+    const SUPABASE_ANON_KEY = 'sb_publishable_7UHAN9gNmRafI1S7cKbQ7A_qrFtEs6N'; // Public publishable key; never put the secret key here
     const SUPABASE_BUCKET = 'ad-photos';
     const PROFILE_PHOTO_BUCKET = 'profile-photos';
     const MAX_AD_IMAGES = 3;
+    const ACCOUNT_AD_LIMITS = { free: 3, partner: 50 };
     const MAX_PROFILE_PHOTO_SIZE = 5 * 1024 * 1024;
     const DEFAULT_PROFILE_AVATAR = '🦁';
-    const STORE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-    let requestedStoreSlug = new URLSearchParams(window.location.search).get('loja')?.trim().toLowerCase() || '';
-    const hasStoreSlugParam = new URLSearchParams(window.location.search).has('loja');
-    const DEFAULT_PAGE_TITLE = document.title;
     const authCallback = (() => {
       const callbackUrl = new URL(window.location.href);
       const hashParams = new URLSearchParams(callbackUrl.hash.slice(1));
@@ -2281,13 +2187,12 @@
         isEmailConfirmation: !hasError && !isPasswordRecovery && (hasCode || callbackType === 'signup' || hasAccessToken)
       };
     })();
-    const supabaseClient = !LOCAL_DEMO_MODE && isCloudConfigured() && window.supabase
+    const supabaseClient = isCloudConfigured() && window.supabase
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
     let currentSession = null;
     let currentUser = null;
     let currentAccountPlan = 'free';
-    let currentAccountAdLimit = 50;
     let accountPlanLoaded = false;
     let accountPlanRefreshTimer = null;
     let siteLoadingCount = 0;
@@ -2295,8 +2200,6 @@
     let siteTransitionTimer = null;
     let authMode = 'signin';
     let cloudAds = [];
-    let storeView = { mode: 'loading', userId: null, slug: requestedStoreSlug, name: '', storeType: 'store' };
-    let storeViewRequestId = 0;
     let featuredAdIds = new Set();
     let partnerAccountIds = new Set();
     let activeBoostsByAdId = new Map();
@@ -2350,44 +2253,7 @@
     let passwordRecoveryResultShown = false;
 
     function isCloudConfigured() {
-      return !LOCAL_DEMO_MODE && SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 0;
-    }
-
-    function getLocalUsers() {
-      try {
-        const users = JSON.parse(localStorage.getItem(STORAGE_LOCAL_USERS) || '[]');
-        return Array.isArray(users) ? users : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveLocalUsers(users) {
-      localStorage.setItem(STORAGE_LOCAL_USERS, JSON.stringify(users));
-    }
-
-    function getLocalUserProfile(userId) {
-      return getLocalUsers().find(user => user.id === userId) || null;
-    }
-
-    function localUserToSessionUser(user) {
-      return {
-        id: user.id,
-        email: user.email,
-        user_metadata: { full_name: user.name, name: user.name }
-      };
-    }
-
-    async function hashLocalPassword(password, salt) {
-      const encoder = new TextEncoder();
-      const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
-      const bits = await crypto.subtle.deriveBits({
-        name: 'PBKDF2',
-        salt: encoder.encode(salt),
-        iterations: 120000,
-        hash: 'SHA-256'
-      }, key, 256);
-      return Array.from(new Uint8Array(bits), byte => byte.toString(16).padStart(2, '0')).join('');
+      return SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 0;
     }
 
     function createAnalyticsVisitorId() {
@@ -2531,212 +2397,9 @@
     }
 
     function getAllAds() {
-      if (storeView.mode === 'selection') {
-        return cloudAds.filter(ad => ad.moderationStatus === 'approved');
-      }
-      if (storeView.mode !== 'active' || !storeView.userId) return [];
-      const myAds = getMyAds().filter(ad =>
-        !ad.cloud &&
-        ad.userId === storeView.userId &&
-        (!ad.moderationStatus || ad.moderationStatus === 'approved')
-      );
+      const myAds = getMyAds().filter(ad => !ad.cloud);
       const myAdIds = new Set(myAds.map(ad => ad.id));
-      const storeAds = [...myAds, ...cloudAds.filter(ad =>
-        ad.userId === storeView.userId &&
-        ad.moderationStatus === 'approved' &&
-        !myAdIds.has(ad.id)
-      )];
-      return storeView.storeType === 'pharmacy'
-        ? storeAds.filter(ad => ad.category === 'Farmácia')
-        : storeAds;
-    }
-
-    function syncLocalAccountProfile(userId) {
-      const profile = getLocalUserProfile(userId);
-      if (!profile) {
-        profileCache.delete(userId);
-        return null;
-      }
-      const cachedProfile = {
-        user_id: userId,
-        avatar_url: profile.avatar_url || null,
-        banner_url: profile.banner_url || null,
-        animal_avatar: DEFAULT_PROFILE_AVATAR,
-        store_slug: profile.store_slug || null,
-        store_name: profile.store_name || null,
-        store_type: profile.store_type === 'pharmacy' ? 'pharmacy' : 'store',
-        is_blocked: Boolean(profile.is_blocked)
-      };
-      profileCache.set(userId, cachedProfile);
-      return cachedProfile;
-    }
-
-    function updateStoreViewUI() {
-      const notice = document.getElementById('storeAccessNotice');
-      const noticeText = document.getElementById('storeAccessNoticeText');
-      const heading = document.getElementById('communityPromoTitle');
-      const subtitle = document.getElementById('communityPromoSubtitle');
-      let message = '';
-      const storeType = storeView.mode === 'active' && storeView.storeType === 'pharmacy' ? 'pharmacy' : 'store';
-      if (document.documentElement.dataset.storeType !== storeType) {
-        document.documentElement.dataset.storeType = storeType;
-        renderCategories();
-      }
-
-      if (storeView.mode === 'active') {
-        const storeName = storeView.name || 'Loja Online';
-        heading.textContent = storeName;
-        subtitle.textContent = storeType === 'pharmacy'
-          ? `Farmácia · Produtos e serviços de ${storeName}.`
-          : `Produtos e serviços de ${storeName}.`;
-        document.title = `${storeName} — Loja Online`;
-      } else {
-        document.title = DEFAULT_PAGE_TITLE;
-        if (hasStoreSlugParam) {
-          if (storeView.mode === 'loading') {
-            message = 'Carregando loja...';
-            heading.textContent = 'Carregando loja';
-            subtitle.textContent = 'Aguarde enquanto buscamos os anúncios.';
-          } else if (storeView.mode === 'blocked') {
-            message = 'Loja bloqueada.';
-            heading.textContent = 'Loja bloqueada';
-            subtitle.textContent = 'Esta loja está temporariamente indisponível.';
-          } else if (storeView.mode === 'not-found') {
-            message = 'Loja não encontrada.';
-            heading.textContent = 'Loja não encontrada';
-            subtitle.textContent = 'Confira o link e tente novamente.';
-          } else {
-            message = storeView.message || 'Não foi possível carregar esta loja.';
-            heading.textContent = 'Loja indisponível';
-            subtitle.textContent = 'Tente novamente mais tarde.';
-          }
-        } else if (storeView.mode === 'loading') {
-          message = 'Carregando sua loja...';
-        } else if (storeView.mode === 'selection') {
-          message = OWNER_ACCESS_MODE
-            ? 'Entre na sua conta para abrir o painel do dono.'
-            : '';
-        } else if (storeView.mode === 'blocked') {
-          message = 'Loja bloqueada.';
-          heading.textContent = 'Loja bloqueada';
-          subtitle.textContent = 'Esta loja está temporariamente indisponível.';
-        } else if (storeView.mode === 'error') {
-          message = storeView.message || 'Não foi possível carregar sua loja.';
-        }
-      }
-
-      noticeText.textContent = message;
-      notice.classList.toggle('hidden', !message);
-    }
-
-    async function resolveStoreView() {
-      const requestId = ++storeViewRequestId;
-      storeView = { mode: 'loading', userId: null, slug: requestedStoreSlug, name: '', storeType: 'store' };
-      updateStoreViewUI();
-      applyFilters();
-
-      try {
-        if (hasStoreSlugParam) {
-          if (LOCAL_DEMO_MODE) {
-            const profile = getLocalUsers().find(user => user.store_slug === requestedStoreSlug);
-            if (!profile) {
-              storeView = { mode: 'not-found', userId: null, slug: requestedStoreSlug, name: '', storeType: 'store' };
-            } else if (profile.is_blocked) {
-              storeView = { mode: 'blocked', userId: null, slug: requestedStoreSlug, name: '', storeType: 'store' };
-            } else {
-              storeView = {
-                mode: 'active',
-                userId: profile.id,
-                slug: requestedStoreSlug,
-                name: profile.store_name || profile.name || 'Loja local',
-                storeType: profile.store_type === 'pharmacy' ? 'pharmacy' : 'store'
-              };
-            }
-          } else {
-          if (!STORE_SLUG_PATTERN.test(requestedStoreSlug) || !supabaseClient || !profileSchemaReady) {
-            if (!STORE_SLUG_PATTERN.test(requestedStoreSlug)) {
-              storeView = { mode: 'not-found', userId: null, slug: requestedStoreSlug, name: '', storeType: 'store' };
-              updateStoreViewUI();
-              applyFilters();
-              return;
-            }
-            throw new Error(profileSchemaError || 'Atualize o SQL do Supabase para habilitar as lojas.');
-          }
-
-          const { data, error } = await supabaseClient.rpc('get_public_store_by_slug', {
-            p_slug: requestedStoreSlug
-          });
-          if (error) throw error;
-          if (requestId !== storeViewRequestId) return;
-          const profile = Array.isArray(data) ? data[0] : data;
-          if (!profile) {
-            storeView = { mode: 'not-found', userId: null, slug: requestedStoreSlug, name: '' };
-          } else if (profile.store_is_blocked) {
-            storeView = { mode: 'blocked', userId: null, slug: requestedStoreSlug, name: '', storeType: 'store' };
-          } else if (!profile.store_user_id) {
-            storeView = { mode: 'not-found', userId: null, slug: requestedStoreSlug, name: '', storeType: 'store' };
-          } else {
-            storeView = {
-              mode: 'active',
-              userId: profile.store_user_id,
-              slug: requestedStoreSlug,
-              name: profile.store_name || 'Loja Online',
-              storeType: profile.store_type === 'pharmacy' ? 'pharmacy' : 'store'
-            };
-          }
-          }
-        } else if (!currentUser) {
-          storeView = { mode: 'selection', userId: null, slug: '', name: '', storeType: 'store' };
-        } else if (LOCAL_DEMO_MODE) {
-          const userId = currentUser.id;
-          const profile = getLocalUserProfile(userId);
-          if (requestId !== storeViewRequestId || !currentUser || currentUser.id !== userId) return;
-          storeView = profile?.is_blocked
-            ? { mode: 'blocked', userId: null, slug: '', name: '' }
-            : {
-              mode: 'active',
-              userId,
-              slug: profile?.store_slug || '',
-              name: profile?.store_name || currentUser.user_metadata?.full_name || 'Minha loja',
-              storeType: profile?.store_type === 'pharmacy' ? 'pharmacy' : 'store'
-            };
-        } else {
-          if (!supabaseClient || !profileSchemaReady) {
-            throw new Error(profileSchemaError || 'Atualize o SQL do Supabase para habilitar as lojas.');
-          }
-          const userId = currentUser.id;
-          const { data: profile, error } = await supabaseClient
-            .from('user_profiles')
-            .select('user_id,store_name,store_slug,store_type,is_blocked')
-            .eq('user_id', userId)
-            .maybeSingle();
-          if (error) throw error;
-          if (requestId !== storeViewRequestId || !currentUser || currentUser.id !== userId) return;
-          storeView = profile?.is_blocked
-            ? { mode: 'blocked', userId: null, slug: '', name: '' }
-            : {
-              mode: 'active',
-              userId,
-              slug: profile?.store_slug || '',
-              name: profile?.store_name || getAccountDisplayName(),
-              storeType: profile?.store_type === 'pharmacy' ? 'pharmacy' : 'store'
-            };
-        }
-      } catch (error) {
-        if (requestId !== storeViewRequestId) return;
-        console.error('Não foi possível carregar a loja selecionada:', error);
-        storeView = {
-          mode: 'error',
-          userId: null,
-          slug: requestedStoreSlug,
-          name: '',
-          message: error.message || 'Não foi possível carregar a loja.'
-        };
-      }
-
-      if (requestId !== storeViewRequestId) return;
-      updateStoreViewUI();
-      applyFilters();
+      return [...myAds, ...cloudAds.filter(ad => ad.moderationStatus === 'approved' && !myAdIds.has(ad.id))];
     }
 
     function getAdImages(ad) {
@@ -2748,9 +2411,7 @@
     }
 
     function getAccountAds() {
-      if (!isCloudConfigured()) return currentUser
-        ? getMyAds().filter(ad => !ad.cloud && ad.userId === currentUser.id)
-        : [];
+      if (!isCloudConfigured()) return getMyAds().filter(ad => !ad.cloud);
       if (!currentUser) return [];
       return cloudAds.filter(ad => ad.userId === currentUser.id);
     }
@@ -2783,7 +2444,7 @@
         const detail = await response.text();
         console.error('A estrutura do Supabase precisa ser atualizada:', detail);
         if (/moderation_status|image_urls|user_id|column .* does not exist/i.test(detail)) {
-          throw new Error('O banco ainda não está preparado para publicação. Execute o supabase_setup.sql atualizado no SQL Editor do Supabase.');
+          throw new Error('O banco ainda não está preparado para moderação. Execute o supabase_setup.sql atualizado no SQL Editor do Supabase.');
         }
         if (response.status === 400 || response.status === 404) {
           throw new Error('Para editar/excluir anúncios e salvar até 3 fotos, execute o arquivo supabase_setup.sql no SQL Editor do Supabase.');
@@ -2791,7 +2452,7 @@
         throw new Error(`Não foi possível verificar a configuração do Supabase (HTTP ${response.status}). Confira a URL, a chave pública e as permissões.`);
       }
       try {
-        const profilesResponse = await fetch(`${supabaseBaseUrl()}/rest/v1/user_profiles?select=user_id,avatar_url,banner_url,animal_avatar,store_slug,store_name,store_type,is_blocked&limit=0`, {
+        const profilesResponse = await fetch(`${supabaseBaseUrl()}/rest/v1/user_profiles?select=user_id,avatar_url,banner_url,animal_avatar&limit=0`, {
           headers: supabaseHeaders()
         });
         if (!profilesResponse.ok) {
@@ -2814,7 +2475,7 @@
         console.error('A estrutura de anúncios em destaque precisa ser atualizada:', detail);
         throw new Error('Execute o supabase_setup.sql atualizado no SQL Editor do Supabase para ativar os destaques por anúncio.');
       }
-      const accountPlansResponse = await fetch(`${supabaseBaseUrl()}/rest/v1/account_plans?select=user_id,plan,ad_limit&limit=0`, {
+      const accountPlansResponse = await fetch(`${supabaseBaseUrl()}/rest/v1/account_plans?select=user_id,plan&limit=0`, {
         headers: supabaseHeaders()
       });
       if (!accountPlansResponse.ok) {
@@ -2836,7 +2497,6 @@
 
     async function loadAccountPlan() {
       currentAccountPlan = 'free';
-      currentAccountAdLimit = 50;
       accountPlanLoaded = false;
       accountBoosts = [];
       accountBoostsLoaded = false;
@@ -2849,17 +2509,19 @@
       const userId = currentUser.id;
       const { data, error } = await supabaseClient
         .from('account_plans')
-        .select('plan,ad_limit')
+        .select('plan,partner_expires_at')
         .eq('user_id', userId)
         .maybeSingle();
       if (error) {
         console.error('Não foi possível carregar o plano da conta:', error);
-        showToast('Não foi possível verificar seu limite. O padrão de 50 anúncios será aplicado.', 'error');
+        showToast('Não foi possível verificar seu plano. O limite do Plano Loja Grátis será aplicado.', 'error');
         return;
       }
       if (!currentUser || currentUser.id !== userId) return;
-      currentAccountPlan = data && data.plan === 'partner' ? 'partner' : 'free';
-      currentAccountAdLimit = [0, 50, 150].includes(Number(data?.ad_limit)) ? Number(data.ad_limit) : 50;
+      const expiresAt = data && data.partner_expires_at ? Date.parse(data.partner_expires_at) : null;
+      const hasActivePartnerPlan = data && data.plan === 'partner' &&
+        (expiresAt === null || (Number.isFinite(expiresAt) && expiresAt > Date.now()));
+      currentAccountPlan = hasActivePartnerPlan ? 'partner' : 'free';
       accountPlanLoaded = true;
       updatePartnerDashboardButton();
       updateMonetizationCurrentPlanStatus();
@@ -2895,9 +2557,16 @@
       }, 150);
     }
 
+    function hasActivePartnerPlan() {
+      return Boolean(currentUser && accountPlanLoaded && currentAccountPlan === 'partner');
+    }
+
     function updatePartnerDashboardButton() {
       const button = document.getElementById('partnerDashboardButton');
-      if (button) button.classList.toggle('hidden', !currentUser || currentAccountPlan !== 'partner');
+      const storeActions = document.getElementById('partnerStoreActions');
+      const isActivePartner = hasActivePartnerPlan();
+      if (button) button.classList.toggle('hidden', !isActivePartner);
+      if (storeActions) storeActions.classList.toggle('hidden', !isActivePartner);
     }
 
     async function loadCloudAds() {
@@ -3013,7 +2682,7 @@
           const batch = userIds.slice(offset, offset + 100);
           const { data, error } = await supabaseClient
             .from('user_profiles')
-            .select('user_id,avatar_url,banner_url,animal_avatar,store_slug,store_name,store_type')
+            .select('user_id,avatar_url,banner_url,animal_avatar')
             .in('user_id', batch);
           if (error) throw error;
           const profiles = new Map((data || []).map(profile => [profile.user_id, profile]));
@@ -3021,10 +2690,7 @@
             profileCache.set(userId, profiles.get(userId) || {
               avatar_url: null,
               banner_url: null,
-              animal_avatar: DEFAULT_PROFILE_AVATAR,
-              store_slug: null,
-              store_name: null,
-              store_type: 'store'
+              animal_avatar: DEFAULT_PROFILE_AVATAR
             });
           });
         }
@@ -3146,29 +2812,6 @@
       return String(value).replace(/[&<>"']/g, character => characters[character]);
     }
 
-    function getSafeCommunityPromoUrl(value) {
-      if (typeof value !== 'string') return null;
-      const candidate = value.trim();
-      if (!candidate || /[\u0000-\u0020\\]/.test(candidate) || candidate.startsWith('//')) return null;
-      const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(candidate);
-      if (hasScheme && !/^https?:\/\//i.test(candidate)) return null;
-      try {
-        const url = new URL(candidate, window.location.href);
-        if (hasScheme && ((url.protocol !== 'http:' && url.protocol !== 'https:') || url.username || url.password)) return null;
-        if (!hasScheme && url.origin !== window.location.origin) return null;
-        return hasScheme ? url.href : candidate;
-      } catch (error) {
-        return null;
-      }
-    }
-
-    function handleCommunityPromoClick(event) {
-      if (event.currentTarget.dataset.createAction !== 'true') return true;
-      event.preventDefault();
-      openCreateModal();
-      return false;
-    }
-
     async function loadCommunityPromo() {
       if (!supabaseClient) return;
       try {
@@ -3192,27 +2835,17 @@
           typeof config.enabled !== 'boolean' ||
           typeof config.title !== 'string' ||
           typeof config.subtitle !== 'string' ||
-          typeof config.buttonLabel !== 'string' ||
-          typeof config.buttonUrl !== 'string' ||
           typeof config.noticeEnabled !== 'boolean' ||
           typeof config.noticeText !== 'string') return;
 
-        if (storeView.mode !== 'active') {
-          document.getElementById('communityPromoTitle').textContent = config.title;
-          document.getElementById('communityPromoSubtitle').textContent = config.subtitle;
-        }
-        const promoButton = document.getElementById('communityPromoButton');
-        promoButton.textContent = config.buttonLabel;
-        const safeUrl = getSafeCommunityPromoUrl(config.buttonUrl);
-        promoButton.href = safeUrl || '#';
-        promoButton.dataset.createAction = safeUrl ? 'false' : 'true';
+        document.getElementById('communityPromoTitle').textContent = config.title;
+        document.getElementById('communityPromoSubtitle').textContent = config.subtitle;
         const notice = document.getElementById('communityPromoNotice');
         notice.textContent = config.noticeText;
         notice.classList.toggle('hidden', !config.noticeEnabled || !config.noticeText.trim());
         const strip = document.getElementById('communityPromoStrip');
         strip.style.display = config.enabled ? '' : 'none';
         strip.setAttribute('aria-hidden', config.enabled ? 'false' : 'true');
-        updateStoreViewUI();
       } catch (error) {
         console.error('Não foi possível carregar a faixa promocional da comunidade:', error);
       }
@@ -3237,13 +2870,8 @@
     // Render Category Strip
     function renderCategories() {
       const strip = document.getElementById('categoryStrip');
-      const visibleCategories = storeView.mode === 'active' && storeView.storeType === 'pharmacy'
-        ? CATEGORIES.filter(category => category.id === 'Farmácia')
-        : CATEGORIES;
-      strip.innerHTML = visibleCategories.map(cat => {
-        const active = state.selectedCategory === cat.id ||
-          (storeView.mode === 'active' && storeView.storeType === 'pharmacy' &&
-            state.selectedCategory === 'Todos' && cat.id === 'Farmácia');
+      strip.innerHTML = CATEGORIES.map(cat => {
+        const active = state.selectedCategory === cat.id;
         return `
           <button
             onclick="selectCategory('${cat.id}')"
@@ -3376,11 +3004,9 @@
       const title = document.getElementById('resultsTitle');
       const count = document.getElementById('resultsCount');
 
-      const locLabel = state.location === 'Todos' ? 'na Loja Online' : `em ${state.location}`;
+      const locLabel = state.location === 'Todos' ? 'no Clima Bom' : `em ${state.location}`;
       const catLabel = state.selectedCategory === 'Todos' ? 'Anúncios' : state.selectedCategory;
-      title.textContent = storeView.mode === 'active'
-        ? `${catLabel} de ${storeView.name || 'sua loja'} ${locLabel}`
-        : `${catLabel} ${locLabel}`;
+      title.textContent = `${catLabel} ${locLabel}`;
       count.textContent = `${ads.length} ${ads.length === 1 ? 'anúncio encontrado' : 'anúncios encontrados'}`;
 
       if (ads.length === 0) {
@@ -3424,7 +3050,6 @@
               </div>
               <!-- Favorite Button -->
               <button
-                data-marketplace-only
                 onclick="event.stopPropagation(); toggleFavorite('${ad.id}')"
                 class="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 hover:bg-white shadow flex items-center justify-center transition-transform active:scale-90"
                 title="${isFav ? 'Remover dos favoritos' : 'Salvar nos favoritos'}"
@@ -3478,7 +3103,6 @@
 
     // Favorite Toggle
     function toggleFavorite(adId) {
-      if (OWNER_ACCESS_MODE) return;
       let favs = getFavorites();
       if (favs.includes(adId)) {
         favs = favs.filter(id => id !== adId);
@@ -3693,7 +3317,7 @@
 
       const cleanPhone = String(ad.phone || '82999999999').replace(/\D/g, '');
       const fullPhone = cleanPhone.startsWith('55') ? cleanPhone : `55${cleanPhone}`;
-      const waMessage = encodeURIComponent(`Olá, ${ad.seller}! Vi seu anúncio "${ad.title}" (${formatAdPrice(ad)}) na Loja Online e tenho interesse. Ainda está disponível?`);
+      const waMessage = encodeURIComponent(`Olá, ${ad.seller}! Vi seu anúncio "${ad.title}" (${formatAdPrice(ad)}) no Clima Bom Compra e Venda e tenho interesse. Ainda está disponível?`);
       document.getElementById('detailWhatsAppBtn').href = `https://wa.me/${fullPhone}?text=${waMessage}`;
 
       syncDetailFavIcon(adId);
@@ -3799,22 +3423,6 @@
       const userId = currentUser.id;
       const status = document.getElementById('accountProfileStatus');
       setProfileMediaControlsDisabled(profileSaving || !profileSchemaReady);
-      if (LOCAL_DEMO_MODE) {
-        const profile = syncLocalAccountProfile(userId) || {
-          avatar_url: null,
-          banner_url: null,
-          animal_avatar: DEFAULT_PROFILE_AVATAR,
-          store_slug: null,
-          store_name: null
-        };
-        setProfileAvatarElement(document.getElementById('accountProfileAvatar'), profile);
-        setProfileAvatarElement(document.getElementById('profileAvatar'), profile);
-        renderAccountProfileBanner(profile);
-        renderAccountStore(profile);
-        status.textContent = 'Modo local: os dados da conta ficam salvos neste navegador.';
-        status.classList.remove('hidden');
-        return;
-      }
       if (!profileSchemaReady) {
         status.textContent = profileSchemaError || 'Atualize o supabase_setup.sql para configurar a foto e o banner do perfil.';
         status.classList.remove('hidden');
@@ -3828,7 +3436,6 @@
         setProfileAvatarElement(document.getElementById('accountProfileAvatar'), profile);
         setProfileAvatarElement(document.getElementById('profileAvatar'), profile);
         renderAccountProfileBanner(profile);
-        renderAccountStore(profile);
       } catch (error) {
         console.error('Não foi possível carregar as configurações de foto do perfil:', error);
         status.textContent = 'Não foi possível carregar as configurações do perfil.';
@@ -3883,20 +3490,11 @@
     async function loadPublicProfile(userId) {
       beginSiteLoading('Carregando perfil...');
       try {
-        const fallback = {
-          avatar_url: null,
-          banner_url: null,
-          animal_avatar: DEFAULT_PROFILE_AVATAR,
-          store_slug: null,
-          store_name: null,
-          store_type: 'store',
-          is_blocked: false
-        };
-        if (LOCAL_DEMO_MODE) return syncLocalAccountProfile(userId) || fallback;
+        const fallback = { avatar_url: null, banner_url: null, animal_avatar: DEFAULT_PROFILE_AVATAR };
         if (!userId || !supabaseClient || !profileSchemaReady) return fallback;
         const { data, error } = await supabaseClient
           .from('user_profiles')
-          .select('avatar_url,banner_url,animal_avatar,store_slug,store_name,store_type,is_blocked')
+          .select('avatar_url,banner_url,animal_avatar')
           .eq('user_id', userId)
           .maybeSingle();
         if (error) throw error;
@@ -3977,22 +3575,26 @@
     }
 
     function getAccountAdLimit() {
-      return currentAccountAdLimit;
+      return ACCOUNT_AD_LIMITS[currentAccountPlan] || ACCOUNT_AD_LIMITS.free;
     }
 
     function openAccountAdLimitPrompt() {
-      showToast(`Esta conta atingiu o limite de ${getAccountAdLimit()} anúncios definido pelo administrador. Peça para aumentá-lo.`, 'error');
+      const isPartner = currentAccountPlan === 'partner';
+      const notice = isPartner
+        ? 'O Plano Loja Parceira permite até 50 anúncios cadastrados. Fale conosco pelo WhatsApp para receber orientação sobre opções adicionais.'
+        : 'Você atingiu o limite de 3 anúncios do Plano Loja Grátis. Escolha o Plano Loja Parceira para solicitar mais benefícios e até 50 anúncios no catálogo.';
+      openSellMoreModal('partner', notice);
     }
 
     function selectMonetizationPlan(plan) {
       const plans = {
         free: {
           label: 'Loja Grátis (R$ 0/mês)',
-          message: 'Olá! Tenho interesse no Plano Loja Grátis (R$ 0/mês) da Loja Online. Pode me enviar mais informações?',
+          message: 'Olá! Tenho interesse no Plano Loja Grátis (R$ 0/mês) do Clima Bom. Pode me enviar mais informações?',
         },
         partner: {
           label: 'Loja Parceira (R$ 39,90/mês)',
-          message: 'Olá! Tenho interesse no Plano Loja Parceira (R$ 39,90/mês) da Loja Online. Pode me enviar mais informações?',
+          message: 'Olá! Tenho interesse no Plano Loja Parceira (R$ 39,90/mês) do Clima Bom. Pode me enviar mais informações?',
         },
       };
       const selectedPlan = plans[plan];
@@ -4062,23 +3664,6 @@
       status.textContent = '';
       status.className = 'hidden mt-2 text-xs';
       try {
-        if (LOCAL_DEMO_MODE) {
-          const users = getLocalUsers();
-          const user = users.find(item => item.id === currentUser.id);
-          if (!user) throw new Error('A conta local não foi encontrada.');
-          user.name = name;
-          saveLocalUsers(users);
-          currentUser = localUserToSessionUser(user);
-          syncLocalAccountProfile(user.id);
-          if (storeView.userId === user.id && !user.store_name) {
-            storeView.name = name;
-            updateStoreViewUI();
-          }
-          updateAuthUI();
-          status.textContent = 'Nome da conta atualizado neste navegador.';
-          status.className = 'mt-2 text-xs text-green-700';
-          return;
-        }
         const { data, error } = await supabaseClient.auth.updateUser({
           data: {
             ...currentUser.user_metadata,
@@ -4101,229 +3686,8 @@
       }
     }
 
-    function renderAccountStore(profile) {
-      const nameInput = document.getElementById('accountStoreName');
-      const linkInput = document.getElementById('accountStoreLink');
-      const saveButton = document.getElementById('saveAccountStoreButton');
-      const copyButton = document.getElementById('copyAccountStoreLinkButton');
-      const ownerLinkInput = document.getElementById('accountOwnerAccessLink');
-      if (!nameInput || !linkInput || !saveButton || !copyButton || !ownerLinkInput) return;
-
-      if (document.activeElement !== nameInput) {
-        nameInput.value = profile?.store_name || '';
-      }
-      linkInput.value = profile?.store_slug ? getStoreLink(profile.store_slug) : '';
-      ownerLinkInput.value = getOwnerAccessLink();
-      saveButton.disabled = !currentUser || !profileSchemaReady || profileSaving;
-      copyButton.disabled = !profile?.store_slug;
-    }
-
-    function getStoreLink(slug) {
-      const storeUrl = new URL(window.location.href);
-      storeUrl.search = '';
-      storeUrl.hash = '';
-      storeUrl.searchParams.set('loja', slug);
-      return storeUrl.toString();
-    }
-
-    function getOwnerAccessLink() {
-      const ownerUrl = new URL(window.location.href);
-      ownerUrl.search = '';
-      ownerUrl.hash = '';
-      ownerUrl.searchParams.set('acesso', 'dono');
-      return ownerUrl.toString();
-    }
-
-    function normalizeStoreSlug(name) {
-      return name.normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-        .slice(0, 48)
-        .replace(/-+$/g, '') || 'loja';
-    }
-
-    async function saveAccountStore(event) {
-      event.preventDefault();
-      if (!currentUser) {
-        showToast('Entre na sua conta para configurar a loja.', 'error');
-        return;
-      }
-      if (!profileSchemaReady) {
-        showToast(profileSchemaError || 'Atualize o SQL do Supabase para configurar a loja.', 'error');
-        return;
-      }
-
-      const userId = currentUser.id;
-      const nameInput = document.getElementById('accountStoreName');
-      const saveButton = document.getElementById('saveAccountStoreButton');
-      const status = document.getElementById('accountStoreStatus');
-      const storeName = nameInput.value.trim();
-      if (storeName.length < 2 || storeName.length > 80) {
-        nameInput.setCustomValidity('Informe um nome de loja com 2 a 80 caracteres.');
-        nameInput.reportValidity();
-        nameInput.setCustomValidity('');
-        return;
-      }
-
-      saveButton.disabled = true;
-      profileSaving = true;
-      status.textContent = '';
-      status.className = 'hidden mt-2 text-xs';
-      try {
-        if (LOCAL_DEMO_MODE) {
-          const users = getLocalUsers();
-          const user = users.find(item => item.id === currentUser.id);
-          if (!user) throw new Error('A conta local não foi encontrada.');
-          const baseSlug = normalizeStoreSlug(storeName);
-          let storeSlug = user.store_name === storeName && user.store_slug ? user.store_slug : baseSlug;
-          if (users.some(item => item.id !== userId && item.store_slug === storeSlug)) {
-            storeSlug = `${baseSlug.slice(0, 39)}-${userId.slice(0, 8)}`;
-          }
-          user.store_name = storeName;
-          user.store_slug = storeSlug;
-          saveLocalUsers(users);
-          profileCache.set(userId, {
-            ...syncLocalAccountProfile(userId),
-            store_name: storeName,
-            store_slug: storeSlug
-          });
-          renderAccountStore(profileCache.get(userId));
-          if (hasStoreSlugParam && storeView.userId === userId) {
-            requestedStoreSlug = storeSlug;
-            const storeUrl = new URL(window.location.href);
-            storeUrl.searchParams.set('loja', storeSlug);
-            window.history.replaceState(window.history.state || {}, '', storeUrl.toString());
-            storeView = {
-              mode: 'active',
-              userId,
-              slug: storeSlug,
-              name: storeName,
-              storeType: user.store_type === 'pharmacy' ? 'pharmacy' : 'store'
-            };
-            updateStoreViewUI();
-          } else if (!hasStoreSlugParam && storeView.userId === userId) {
-            storeView = { ...storeView, slug: storeSlug, name: storeName };
-            updateStoreViewUI();
-          }
-          applyFilters();
-          status.textContent = 'Loja salva localmente. Copie e compartilhe este link neste navegador.';
-          status.className = 'mt-2 text-xs text-green-700';
-          return;
-        }
-        const previousProfile = profileCache.get(userId) || await loadPublicProfile(userId);
-        if (!currentUser || currentUser.id !== userId) throw new Error('A conta foi alterada. Atualize a página e tente novamente.');
-
-        const baseSlug = normalizeStoreSlug(storeName);
-        let storeSlug = previousProfile.store_name === storeName && previousProfile.store_slug
-          ? previousProfile.store_slug
-          : baseSlug;
-
-        if (storeSlug === baseSlug) {
-          const { data: collision, error: collisionError } = await supabaseClient
-            .from('user_profiles')
-            .select('user_id')
-            .eq('store_slug', storeSlug)
-            .neq('user_id', userId)
-            .limit(1)
-            .maybeSingle();
-          if (collisionError) throw collisionError;
-          if (collision) {
-            const suffix = userId.slice(0, 8);
-            storeSlug = `${baseSlug.slice(0, 39)}-${suffix}`;
-          }
-        }
-
-        const { data, error } = await supabaseClient
-          .from('user_profiles')
-          .upsert({
-            user_id: userId,
-            store_name: storeName,
-            store_slug: storeSlug,
-            updated_at: new Date().toISOString()
-          }, { onConflict: 'user_id' })
-          .select('user_id,store_name,store_slug,is_blocked,avatar_url,banner_url,animal_avatar')
-          .single();
-        if (error) {
-          if (error.code === '23505') {
-            throw new Error('Este endereço de loja já está em uso. Altere o nome da loja e tente novamente.');
-          }
-          throw error;
-        }
-
-        profileCache.set(userId, data);
-        renderAccountStore(data);
-        if (hasStoreSlugParam && storeView.userId === userId) {
-          requestedStoreSlug = data.store_slug;
-          const storeUrl = new URL(window.location.href);
-          storeUrl.searchParams.set('loja', data.store_slug);
-          window.history.replaceState(window.history.state || {}, '', storeUrl.toString());
-          storeView = {
-            mode: 'active',
-            userId,
-            slug: data.store_slug,
-            name: data.store_name,
-            storeType: data.store_type === 'pharmacy' ? 'pharmacy' : 'store'
-          };
-          updateStoreViewUI();
-          applyFilters();
-        } else if (!hasStoreSlugParam && storeView.userId === userId) {
-          storeView = { ...storeView, slug: data.store_slug, name: data.store_name };
-          updateStoreViewUI();
-          applyFilters();
-        }
-        status.textContent = 'Loja salva. O link público já está disponível para copiar.';
-        status.className = 'mt-2 text-xs text-green-700';
-      } catch (error) {
-        console.error('Falha ao salvar as configurações da loja:', error);
-        status.textContent = error.message || 'Não foi possível salvar a loja.';
-        status.className = 'mt-2 text-xs text-red-600';
-      } finally {
-        profileSaving = false;
-        renderAccountStore(profileCache.get(userId));
-        saveButton.disabled = !currentUser || !profileSchemaReady;
-      }
-    }
-
-    async function copyAccountLink(inputId, successMessage) {
-      const linkInput = document.getElementById(inputId);
-      if (!linkInput.value) {
-        showToast('Este link ainda não está disponível para copiar.', 'error');
-        return;
-      }
-
-      try {
-        if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(linkInput.value);
-        } else {
-          linkInput.focus();
-          linkInput.select();
-          if (!document.execCommand('copy')) throw new Error('A cópia não foi autorizada pelo navegador.');
-        }
-        showToast(successMessage, 'success');
-      } catch (error) {
-        console.error('Falha ao copiar o link da loja:', error);
-        showToast('Não foi possível copiar o link da loja.', 'error');
-      }
-    }
-
     async function persistProfile(profile) {
       if (!currentUser) throw new Error('Entre na sua conta para editar o perfil.');
-      if (LOCAL_DEMO_MODE) {
-        const users = getLocalUsers();
-        const user = users.find(item => item.id === currentUser.id);
-        if (!user) throw new Error('A conta local não foi encontrada.');
-        Object.assign(user, profile);
-        saveLocalUsers(users);
-        const data = syncLocalAccountProfile(user.id);
-        setProfileAvatarElement(document.getElementById('accountProfileAvatar'), data);
-        setProfileAvatarElement(document.getElementById('profileAvatar'), data);
-        renderAccountProfileBanner(data);
-        renderAccountStore(data);
-        applyFilters();
-        return data;
-      }
       if (!profileSchemaReady) {
         throw new Error(profileSchemaError || 'Atualize o supabase_setup.sql para editar seu perfil.');
       }
@@ -4342,14 +3706,13 @@
           animal_avatar: updatedProfile.animal_avatar,
           updated_at: new Date().toISOString()
         }, { onConflict: 'user_id' })
-        .select('avatar_url,banner_url,animal_avatar,store_slug,store_name,store_type,is_blocked')
+        .select('avatar_url,banner_url,animal_avatar')
         .single();
       if (error) throw error;
       profileCache.set(currentUser.id, data);
       setProfileAvatarElement(document.getElementById('accountProfileAvatar'), data);
       setProfileAvatarElement(document.getElementById('profileAvatar'), data);
       renderAccountProfileBanner(data);
-      renderAccountStore(data);
       if (activePublicProfile?.userId === currentUser.id) {
         renderPublicProfileAvatar(data);
         renderPublicProfileBanner(data);
@@ -4414,12 +3777,6 @@
       };
       try {
         const optimizedFile = await compressUploadedImage(file);
-        if (LOCAL_DEMO_MODE) {
-          const dataUrl = await readFileAsDataUrl(optimizedFile);
-          await persistProfile({ ...previousProfile, [profileField]: dataUrl });
-          showToast(profileField === 'banner_url' ? 'Banner salvo neste navegador.' : 'Foto salva neste navegador.');
-          return;
-        }
         const extensionByType = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
         const extension = extensionByType[optimizedFile.type];
         if (!extension) throw new Error('Não foi possível preparar a imagem para envio.');
@@ -4463,7 +3820,7 @@
         showToast(error.message || 'Não foi possível salvar a imagem do perfil.', 'error');
       } finally {
         profileSaving = false;
-        setProfileMediaControlsDisabled(!LOCAL_DEMO_MODE && !profileSchemaReady);
+        setProfileMediaControlsDisabled(!profileSchemaReady);
       }
     }
 
@@ -4516,26 +3873,6 @@
       status.classList.remove('hidden');
 
       try {
-        if (LOCAL_DEMO_MODE) {
-          const ownedAdIds = new Set(getMyAds().filter(ad => ad.userId === userId).map(ad => ad.id));
-          const users = getLocalUsers().filter(user => user.id !== userId);
-          saveLocalUsers(users);
-          saveMyAds(getMyAds().filter(ad => ad.userId !== userId));
-          saveFavorites(getFavorites().filter(id => !ownedAdIds.has(id)));
-          localStorage.removeItem(STORAGE_LOCAL_SESSION);
-          currentUser = null;
-          currentSession = null;
-          profileCache.delete(userId);
-          closePublicProfile();
-          closeDetailModal();
-          closeAuthModal();
-          updateAuthUI();
-          resolveStoreView();
-          applyFilters();
-          status.classList.add('hidden');
-          showToast('Conta e dados removidos deste navegador.', 'success');
-          return;
-        }
         const response = await fetch(`${supabaseBaseUrl()}/functions/v1/delete-account`, {
           method: 'POST',
           headers: supabaseHeaders({ Accept: 'application/json' })
@@ -4598,15 +3935,11 @@
 
     // Create Ad Modal
     function openCreateModal(adId = null) {
-      if (!OWNER_ACCESS_MODE) {
-        showToast('A publicação é exclusiva do acesso do dono. Use o link de acesso do dono para entrar.', 'info');
-        return;
-      }
       if (isCloudConfigured() && !cloudSchemaReady) {
         showToast(cloudSchemaError || 'Atualize a configuração do Supabase antes de publicar anúncios.', 'error');
         return;
       }
-      if ((isCloudConfigured() || LOCAL_DEMO_MODE) && !currentUser) {
+      if (isCloudConfigured() && !currentUser) {
         openAuthModal();
         showAuthStatus('Entre ou crie uma conta antes de publicar ou editar anúncios.', 'info');
         return;
@@ -4616,7 +3949,7 @@
         showToast('Esse anúncio não pertence à sua conta.', 'error');
         return;
       }
-      if (!adId && getAccountAdLimit() > 0 && getAccountAds().length >= getAccountAdLimit()) {
+      if (!adId && getAccountAds().length >= getAccountAdLimit()) {
         openAccountAdLimitPrompt();
         return;
       }
@@ -4788,10 +4121,10 @@
       renderImagePreviews();
     }
 
-    function submitCloudAd(formData, onUploadProgress, onUploadComplete) {
+    function submitModeratedAd(formData, onUploadProgress, onUploadComplete) {
       return new Promise((resolve, reject) => {
         const request = new XMLHttpRequest();
-        request.open('POST', `${supabaseBaseUrl()}/functions/v1/publish-ad`);
+        request.open('POST', `${supabaseBaseUrl()}/functions/v1/moderate-and-publish-ad`);
         Object.entries(supabaseHeaders({ Accept: 'application/json' }))
           .forEach(([name, value]) => request.setRequestHeader(name, value));
 
@@ -4800,7 +4133,7 @@
         });
         request.upload.addEventListener('load', onUploadComplete, { once: true });
         request.addEventListener('error', () => {
-          reject(new Error('Não foi possível conectar à publicação. Confirme se a Edge Function publish-ad está implantada e se o CORS foi configurado.'));
+          reject(new Error('Não foi possível conectar à verificação. Confirme se a Edge Function moderate-and-publish-ad está implantada e se o CORS foi configurado.'));
         }, { once: true });
         request.addEventListener('load', () => {
           let result;
@@ -4808,21 +4141,21 @@
             result = JSON.parse(request.responseText);
           } catch {
             reject(new Error(request.status === 404
-              ? 'A função de publicação ainda não foi publicada no Supabase.'
-              : 'A função de publicação retornou uma resposta inválida.'));
+              ? 'A função de moderação ainda não foi publicada no Supabase.'
+              : 'A função de moderação retornou uma resposta inválida.'));
             return;
           }
           if (request.status < 200 || request.status >= 300) {
             const error = new Error(typeof result.error === 'string'
               ? result.error
-              : `Não foi possível publicar o anúncio (HTTP ${request.status}).`);
+              : `Não foi possível verificar o anúncio (HTTP ${request.status}).`);
             error.status = request.status;
             error.code = typeof result.code === 'string' ? result.code : '';
             reject(error);
             return;
           }
           if (!result.ad || typeof result.ad !== 'object') {
-            reject(new Error('A função de publicação não retornou o anúncio salvo.'));
+            reject(new Error('A função de moderação não retornou o anúncio salvo.'));
             return;
           }
           resolve(result);
@@ -4832,7 +4165,7 @@
     }
 
     async function deleteCloudAd(adId) {
-      const response = await fetch(`${supabaseBaseUrl()}/functions/v1/publish-ad`, {
+      const response = await fetch(`${supabaseBaseUrl()}/functions/v1/moderate-and-publish-ad`, {
         method: 'POST',
         headers: supabaseHeaders({
           Accept: 'application/json',
@@ -4863,7 +4196,7 @@
       const previousSubmitLabel = submitLabel.textContent;
       submitButton.disabled = true;
       submitLabel.textContent = isCloudConfigured()
-        ? (state.uploadedImages.length ? 'Enviando fotos...' : 'Publicando anúncio...')
+        ? (state.uploadedImages.length ? 'Enviando fotos...' : 'Verificando conteúdo...')
         : 'Salvando...';
       let imageCleanupFailed = false;
 
@@ -4880,7 +4213,7 @@
         if (state.editingAdId && !editingAd) {
           throw new Error('Esse anúncio não pertence à sua conta.');
         }
-        if (!editingAd && getAccountAdLimit() > 0 && getAccountAds().length >= getAccountAdLimit()) {
+        if (!editingAd && getAccountAds().length >= getAccountAdLimit()) {
           openAccountAdLimitPrompt();
           return;
         }
@@ -4924,13 +4257,13 @@
             formData.append('images', file, file.name);
           });
 
-          const result = await submitCloudAd(
+          const result = await submitModeratedAd(
             formData,
             percent => {
               submitLabel.textContent = `Enviando fotos... ${percent}%`;
             },
             () => {
-              submitLabel.textContent = 'Publicando anúncio...';
+              submitLabel.textContent = 'Verificando conteúdo...';
             }
           );
 
@@ -4955,8 +4288,6 @@
           const mm = String(now.getMinutes()).padStart(2, '0');
           const localAd = {
             ...adData,
-            userId: currentUser?.id || null,
-            moderationStatus: 'approved',
             image_url: imageUrl,
             image_urls: imageUrls,
             imageUrl,
@@ -4987,18 +4318,17 @@
         }
         const successMessage = isCloudConfigured()
           ? (editingAd
-            ? 'Alterações salvas e anúncio disponível na loja.'
-            : 'Anúncio publicado e já disponível na loja.')
-          : LOCAL_DEMO_MODE
-            ? 'Anúncio salvo apenas neste navegador.'
-            : 'Anúncio salvo neste navegador. Configure o banco para publicar online.';
+            ? 'Alterações enviadas para verificação. Acompanhe em Meus anúncios.'
+            : 'Anúncio enviado para verificação. Acompanhe em Meus anúncios.')
+          : 'Anúncio salvo neste navegador. Configure o banco para publicar online.';
         showToast(
           imageCleanupFailed ? `${successMessage} Uma ou mais fotos não foram removidas do Storage.` : successMessage,
           imageCleanupFailed ? 'error' : 'success'
         );
       } catch (error) {
         console.error('Falha ao salvar anúncio:', error);
-        if (error.code === 'account_limit_reached') {
+        if (error.code === 'free_plan_limit' || error.code === 'partner_plan_limit') {
+          currentAccountPlan = error.code === 'partner_plan_limit' ? 'partner' : 'free';
           openAccountAdLimitPrompt();
           return;
         }
@@ -5045,11 +4375,6 @@
 
     // Saved Modal (Favoritos & Meus Anúncios)
     function openSavedModal(tab = 'favorites') {
-      if (tab === 'favorites' && OWNER_ACCESS_MODE) return;
-      if (tab === 'myads' && !OWNER_ACCESS_MODE) {
-        showToast('A gestão dos anúncios está disponível apenas no acesso do dono.', 'info');
-        return;
-      }
       state.savedTab = tab;
       const modal = document.getElementById('savedModal');
       modal.classList.remove('hidden');
@@ -5066,8 +4391,6 @@
     }
 
     function switchSavedTab(tab) {
-      if (tab === 'favorites' && OWNER_ACCESS_MODE) return;
-      if (tab === 'myads' && !OWNER_ACCESS_MODE) return;
       state.savedTab = tab;
       const tabFav = document.getElementById('tabFavorites');
       const tabMy = document.getElementById('tabMyAds');
@@ -5154,7 +4477,7 @@
             <p class="text-[11px] font-bold uppercase tracking-wide text-clima-purple">Painel Loja Parceira</p>
             <h3 class="mt-1 text-base font-extrabold text-clima-dark">Seu plano está ativo</h3>
           </div>
-          <span class="rounded-full bg-white px-3 py-1 text-xs font-bold text-clima-purple">${ads.length}/${currentAccountAdLimit || '∞'} anúncios</span>
+          <span class="rounded-full bg-white px-3 py-1 text-xs font-bold text-clima-purple">${ads.length}/50 anúncios</span>
         </div>
         <p class="mt-2 text-xs text-clima-muted">Turbinadas deste mês: ${boostsStatus}. Cada turbinada pode durar de 1 a 3 dias.</p>
         ${accountBoostsError ? '<p class="mt-2 text-xs font-semibold text-red-700" role="alert">Atualize a página ou tente novamente antes de turbinar.</p>' : ''}
@@ -5320,9 +4643,11 @@
               </div>
               <p class="font-bold text-clima-dark">${isCloudConfigured() && !currentUser ? 'Entre na sua conta para ver seus anúncios' : isCloudConfigured() ? 'Nenhum anúncio vinculado a esta conta' : 'Você ainda não publicou anúncios'}</p>
               <p class="text-xs text-clima-muted mt-1">${isCloudConfigured() && !currentUser ? 'Entre ou crie uma conta para publicar e gerenciar anúncios online.' : hasUnownedAds ? 'Anúncios antigos sem dono associado não podem ser gerenciados. Confira também se entrou na conta usada para publicar.' : isCloudConfigured() ? 'Confira se entrou na mesma conta usada para publicar. Só a conta autora pode editar ou excluir o anúncio.' : 'Desapegue ou divulgue seu serviço grátis para o bairro.'}</p>
-              <button data-owner-only onclick="closeSavedModal(); openCreateModal();" class="mt-4 bg-clima-orange hover:bg-clima-orange-dark text-white text-xs font-bold px-5 py-2.5 rounded-full">
-                ${isCloudConfigured() && !currentUser ? 'Entrar / criar conta' : 'Anunciar grátis'}
-              </button>
+              ${isCloudConfigured() && !currentUser
+                ? `<button onclick="closeSavedModal(); openAuthModal();" class="mt-4 bg-clima-orange hover:bg-clima-orange-dark text-white text-xs font-bold px-5 py-2.5 rounded-full">Entrar / criar conta</button>`
+                : hasActivePartnerPlan()
+                  ? `<button onclick="closeSavedModal(); openCreateModal();" class="mt-4 bg-clima-orange hover:bg-clima-orange-dark text-white text-xs font-bold px-5 py-2.5 rounded-full">Anunciar grátis</button>`
+                  : ''}
             </div>
           `;
           lucide.createIcons();
@@ -5400,7 +4725,7 @@
           <section class="account-ads-section" aria-label="Anúncios cadastrados">
             <header class="account-ads-heading">
               <h3>Anúncios cadastrados</h3>
-              <span class="account-ads-count">${myAds.length} ${myAds.length === 1 ? 'anúncio' : 'anúncios'}${currentAccountAdLimit ? ` · limite ${currentAccountAdLimit}` : ' · ilimitado'}</span>
+              <span class="account-ads-count">${myAds.length} ${myAds.length === 1 ? 'anúncio' : 'anúncios'}${currentAccountPlan === 'partner' ? ' · limite 50' : ' · limite 3'}</span>
             </header>
             ${renderPartnerDashboard(myAds)}
             ${categorySections}
@@ -5686,11 +5011,10 @@
         if (profileSchemaReady) document.getElementById('accountProfileStatus').classList.add('hidden');
         document.getElementById('authStatus').classList.add('hidden');
       } else {
-        document.getElementById('authEyebrow').textContent = 'Loja Online';
+        document.getElementById('authEyebrow').textContent = 'Clima Bom';
         document.getElementById('authSubtitle').textContent = 'Gerencie seus anúncios com segurança.';
         setAuthMode(authMode === 'signup' ? 'signup' : 'signin');
       }
-      renderAccountStore(currentUser ? profileCache.get(currentUser.id) : null);
       updateBadges();
       updatePartnerDashboardButton();
       if (signedIn && profileSchemaReady &&
@@ -5701,11 +5025,7 @@
     }
 
     function openAuthModal() {
-      if (!OWNER_ACCESS_MODE && !authCallback.hasCallback) {
-        showToast('O login é exclusivo do acesso do dono. Use o link de acesso do dono para entrar.', 'info');
-        return;
-      }
-      if (!LOCAL_DEMO_MODE && !supabaseClient) {
+      if (!supabaseClient) {
         showToast('O serviço de conta não carregou. Atualize a página e tente novamente.', 'error');
         return;
       }
@@ -5736,7 +5056,7 @@
         ? 'E-mail confirmado!'
         : 'Não foi possível validar o link';
       document.getElementById('emailConfirmationMessage').textContent = isSuccess
-        ? 'Seu e-mail foi confirmado e você já está conectado. Sua conta está pronta para usar a Loja Online.'
+        ? 'Seu e-mail foi confirmado e você já está conectado. Sua conta está pronta para usar o Clima Bom.'
         : 'Este link pode ter expirado ou já ter sido usado. Solicite um novo e-mail de confirmação e tente novamente.';
       document.getElementById('emailConfirmationButton').textContent = isSuccess
         ? 'Continuar para o site'
@@ -5835,54 +5155,6 @@
       const password = document.getElementById('authPassword').value;
 
       try {
-        if (LOCAL_DEMO_MODE) {
-          if (authMode !== 'signin' && authMode !== 'signup') {
-            throw new Error('A recuperação de senha não está disponível no modo local.');
-          }
-          const users = getLocalUsers();
-          const normalizedEmail = email.toLowerCase();
-          let localUser;
-          if (authMode === 'signup') {
-            if (users.some(user => user.email.toLowerCase() === normalizedEmail)) {
-              throw new Error('Já existe uma conta local com este e-mail.');
-            }
-            const salt = crypto.randomUUID();
-            localUser = {
-              id: crypto.randomUUID(),
-              email: normalizedEmail,
-              name: signupName,
-              passwordSalt: salt,
-              passwordHash: await hashLocalPassword(password, salt),
-              createdAt: new Date().toISOString(),
-              is_blocked: false,
-              plan: 'free',
-              ad_limit: 50
-            };
-            users.push(localUser);
-            saveLocalUsers(users);
-          } else {
-            localUser = users.find(user => user.email.toLowerCase() === normalizedEmail);
-            if (!localUser || localUser.passwordHash !== await hashLocalPassword(password, localUser.passwordSalt)) {
-              throw new Error('E-mail ou senha incorretos para esta conta local.');
-            }
-            if (localUser.is_blocked) throw new Error('Esta conta e sua loja estão bloqueadas pelo administrador local.');
-          }
-
-          localStorage.setItem(STORAGE_LOCAL_SESSION, localUser.id);
-          currentUser = localUserToSessionUser(localUser);
-          currentSession = { user: currentUser, access_token: '' };
-          currentAccountPlan = localUser.plan === 'partner' ? 'partner' : 'free';
-          currentAccountAdLimit = [0, 50, 150].includes(Number(localUser.ad_limit)) ? Number(localUser.ad_limit) : 50;
-          syncLocalAccountProfile(localUser.id);
-          updateAuthUI();
-          await resolveStoreView();
-          await loadAccountProfile();
-          closeAuthModal();
-          showToast(authMode === 'signup' ? 'Conta local criada com sucesso neste navegador.' : 'Você entrou na conta local.');
-          applyFilters();
-          if (!document.getElementById('savedModal').classList.contains('hidden')) renderSavedModalContent();
-          return;
-        }
         if (authMode === 'recovery') {
           const passwordConfirmation = document.getElementById('authPasswordConfirm').value;
           if (password !== passwordConfirmation) {
@@ -5947,17 +5219,6 @@
 
     async function signOut() {
       try {
-        if (LOCAL_DEMO_MODE) {
-          localStorage.removeItem(STORAGE_LOCAL_SESSION);
-          currentSession = null;
-          currentUser = null;
-          currentAccountPlan = 'free';
-          closeAuthModal();
-          await resolveStoreView();
-          updateAuthUI();
-          applyFilters();
-          return;
-        }
         const { error } = await supabaseClient.auth.signOut();
         if (error) throw error;
         currentSession = null;
@@ -5992,24 +5253,6 @@
     window.addEventListener('DOMContentLoaded', async () => {
       beginSiteLoading();
       try {
-        if (LOCAL_DEMO_MODE) {
-          window.addEventListener('storage', event => {
-            if (event.key !== STORAGE_LOCAL_USERS && event.key !== STORAGE_LOCAL_SESSION) return;
-            const user = currentUser ? getLocalUserProfile(currentUser.id) : null;
-            if (currentUser && (!user || user.is_blocked)) {
-              localStorage.removeItem(STORAGE_LOCAL_SESSION);
-              currentUser = null;
-              currentSession = null;
-              currentAccountPlan = 'free';
-              updateAuthUI();
-            } else if (user) {
-              currentUser = localUserToSessionUser(user);
-              syncLocalAccountProfile(user.id);
-            }
-            resolveStoreView();
-            applyFilters();
-          });
-        }
         document.addEventListener('visibilitychange', () => {
           if (!document.hidden) refreshAccountPlanWhenPageReturns();
         });
@@ -6025,27 +5268,7 @@
         lucide.createIcons();
         document.getElementById('databaseStatus').textContent = isCloudConfigured()
           ? 'Supabase configurado: entre na sua conta para publicar e gerenciar anúncios online.'
-          : 'Modo de teste local: contas, lojas e anúncios ficam salvos apenas neste navegador; não há conexão com o Supabase.';
-        if (LOCAL_DEMO_MODE) {
-          profileSchemaReady = true;
-          document.getElementById('databaseStatus').textContent = 'Modo de teste local: contas, lojas, fotos e anúncios ficam salvos apenas neste navegador; nenhum dado é enviado ao Supabase.';
-          const savedUserId = localStorage.getItem(STORAGE_LOCAL_SESSION);
-          const savedUser = savedUserId ? getLocalUserProfile(savedUserId) : null;
-          if (savedUser && !savedUser.is_blocked) {
-            currentUser = localUserToSessionUser(savedUser);
-            currentSession = { user: currentUser, access_token: '' };
-            currentAccountPlan = savedUser.plan === 'partner' ? 'partner' : 'free';
-            currentAccountAdLimit = [0, 50, 150].includes(Number(savedUser.ad_limit)) ? Number(savedUser.ad_limit) : 50;
-            syncLocalAccountProfile(savedUser.id);
-          } else {
-            localStorage.removeItem(STORAGE_LOCAL_SESSION);
-          }
-          updateAuthUI();
-          await resolveStoreView();
-          await loadCloudAds();
-          if (OWNER_ACCESS_MODE && !authCallback.hasCallback) openAuthModal();
-          return;
-        }
+          : 'Banco online ainda não configurado. No momento, anúncios ficam salvos apenas neste navegador.';
         if (isCloudConfigured()) {
         if (!supabaseClient) {
           document.getElementById('databaseStatus').textContent = 'Não foi possível carregar o serviço de contas. Atualize a página e tente novamente.';
@@ -6066,7 +5289,7 @@
               currentAccountPlan = 'free';
               loadAccountPlan().catch(error => {
                 console.error('Não foi possível carregar o plano da conta:', error);
-                showToast('Não foi possível verificar seu limite. O padrão de 50 anúncios será aplicado.', 'error');
+                showToast('Não foi possível verificar seu plano. O limite do Plano Loja Grátis será aplicado.', 'error');
               });
             }
             if (event === 'PASSWORD_RECOVERY') {
@@ -6076,7 +5299,6 @@
             } else {
               updateAuthUI();
             }
-            resolveStoreView();
             applyFilters();
             if (!document.getElementById('savedModal').classList.contains('hidden')) {
               renderSavedModalContent();
@@ -6108,9 +5330,7 @@
           }
           updateAuthUI();
           await loadAccountPlan();
-          await resolveStoreView();
           await loadCloudAds();
-          if (OWNER_ACCESS_MODE && !authCallback.hasCallback) openAuthModal();
         } catch (error) {
           console.error('Falha ao carregar anúncios online:', error);
           if (authCallback.isPasswordRecovery && !passwordRecoveryResultShown) {

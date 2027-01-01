@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Painel administrativo — Loja Online</title>
+  <title>Painel administrativo — Clima Bom</title>
   <meta name="robots" content="noindex, nofollow" />
-  <script>window.CLIMA_BOM_LOCAL_DEMO = false;</script>
   <script>
     (() => {
       let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -24,11 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    if (!window.CLIMA_BOM_LOCAL_DEMO) {
-      document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');
-    }
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       color-scheme: light;
@@ -112,11 +107,6 @@
     .admin-list-item:last-child { padding-bottom: 0; border-bottom: 0; }
     .admin-muted { color: var(--admin-muted); font-size: 12px; line-height: 1.5; }
     .admin-users-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-    .admin-create-store-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; gap: 12px; margin: 14px 0; padding: 16px; border: 1px solid var(--admin-border); border-radius: 14px; background: var(--admin-surface-soft); }
-    .admin-create-store-form[hidden] { display: none; }
-    .admin-create-store-form label { display: grid; gap: 6px; color: var(--admin-muted); font-size: 12px; font-weight: 700; }
-    .admin-create-store-form .admin-input { width: 100%; }
-    .admin-create-store-form [role="status"] { grid-column: 1 / -1; margin: 0; }
     .admin-search { width: min(300px, 100%); margin-top: 0; }
     .admin-user-list { display: grid; gap: 10px; margin-top: 16px; }
     .admin-user-record { display: grid; gap: 8px; min-width: 0; }
@@ -129,8 +119,6 @@
     .admin-plan-pill-free { color: var(--admin-muted); background: var(--admin-surface-soft); }
     .admin-plan-pill-partner { color: var(--admin-accent); background: var(--admin-accent-soft); }
     .admin-user-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-    .admin-user-type-control { display: grid; min-width: 128px; gap: 4px; color: var(--admin-muted); font-size: 11px; font-weight: 700; }
-    .admin-user-type-control select { width: 100%; margin-top: 0; padding: 8px 10px; font-size: 12px; }
     .admin-user-ads { min-width: 0; padding: 14px; border: 1px solid var(--admin-border); border-radius: 14px; background: var(--admin-surface-soft); }
     .admin-ad-category + .admin-ad-category { margin-top: 12px; }
     .admin-ad-category { padding: 11px; border: 1px solid var(--admin-border); border-radius: 12px; background: var(--admin-surface); }
@@ -320,7 +308,7 @@
   </div>
   <div class="admin-shell">
     <header class="admin-topbar">
-      <a class="admin-brand" href="./index.html">Loja Online <span class="admin-brand-label">/ Administração</span></a>
+      <a class="admin-brand" href="./index.html">Clima Bom <span class="admin-brand-label">/ Administração</span></a>
       <button id="themeToggle" type="button" title="Alternar tema" aria-label="Alternar entre tema claro e escuro" aria-pressed="true">
         <i id="themeIcon" data-lucide="sun" aria-hidden="true"></i>
       </button>
@@ -329,8 +317,7 @@
     <main>
       <section id="loginView" class="admin-panel admin-login">
         <h1 class="admin-title">Painel administrativo</h1>
-        <p id="loginSubtitle" class="admin-subtitle"></p>
-        <p id="localAdminCredentials" class="admin-muted" hidden>Acesso local de demonstração: <strong>admin@local.test</strong> / <strong>lojaonline-local</strong></p>
+        <p class="admin-subtitle">Entre com a conta autorizada para consultar usuários e estatísticas.</p>
         <form id="loginForm">
           <label class="admin-label" for="loginEmail">E-mail</label>
           <input id="loginEmail" class="admin-input" type="email" autocomplete="username" required />
@@ -380,7 +367,7 @@
         <div class="admin-toolbar">
           <div>
               <h1 id="dashboardTitle" class="admin-title">Visão geral</h1>
-              <p id="dashboardSubtitle" class="admin-subtitle">Resumo da Loja Online e gerenciamento de contas.</p>
+              <p id="dashboardSubtitle" class="admin-subtitle">Resumo do Clima Bom e gerenciamento de contas.</p>
           </div>
           <div class="admin-toolbar-actions">
             <button id="refreshButton" class="admin-button admin-neutral" type="button">Atualizar</button>
@@ -522,27 +509,13 @@
               <p class="admin-muted" style="margin-top:4px">Abra um usuário para ver os anúncios por categoria, acompanhar o plano e ativar ou desativar a Loja Parceira.</p>
             </div>
             <input id="userSearch" class="admin-input admin-search" type="search" placeholder="Filtrar por nome ou e-mail" aria-label="Filtrar usuários por nome ou e-mail" />
+            <select id="userPlanFilter" class="admin-input" aria-label="Filtrar usuários por plano">
+              <option value="all">Todos os planos</option><option value="partner">Lojas Parceiras</option><option value="free">Lojas Grátis</option>
+            </select>
             <select id="userAccountFilter" class="admin-input" aria-label="Filtrar situação da conta">
               <option value="all">Todas as contas</option><option value="active">Ativas</option><option value="suspended">Suspensas</option>
             </select>
-            <button id="toggleCreateStoreForm" class="admin-button admin-primary" type="button" aria-expanded="false">Cadastrar loja</button>
           </div>
-          <form id="createStoreForm" class="admin-create-store-form" hidden>
-            <label>E-mail do dono
-              <input id="createStoreEmail" class="admin-input" type="email" autocomplete="off" maxlength="254" required />
-            </label>
-            <label>Senha inicial
-              <input id="createStorePassword" class="admin-input" type="password" autocomplete="new-password" minlength="8" maxlength="72" required />
-            </label>
-            <label>Tipo da vitrine
-              <select id="createStoreType" class="admin-input" required>
-                <option value="store">Loja</option>
-                <option value="pharmacy">Farmácia</option>
-              </select>
-            </label>
-            <button id="createStoreSubmit" class="admin-button admin-primary" type="submit">Criar conta</button>
-            <p id="createStoreMessage" class="admin-muted" role="status" aria-live="polite"></p>
-          </form>
           <div id="userList" class="admin-user-list" aria-live="polite"></div>
           <div class="admin-pagination">
             <button id="previousPage" class="admin-button admin-neutral" type="button">Anterior</button>
@@ -592,14 +565,8 @@
   </div>
 
   <script>
-    const LOCAL_DEMO_MODE = window.CLIMA_BOM_LOCAL_DEMO !== false;
-    const LOCAL_USERS_KEY = 'olx_climabom_local_users_v1';
-    const LOCAL_ADS_KEY = 'olx_climabom_my_ads_v1';
-    const LOCAL_SESSION_KEY = 'olx_climabom_local_session_v1';
-    const LOCAL_ADMIN_EMAIL = 'admin@local.test';
-    const LOCAL_ADMIN_PASSWORD = 'lojaonline-local';
-    const SUPABASE_URL = 'https://ofpmvubwbvfhhbkqcfeo.supabase.co';
-    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_nlMOmw2Nx34UmTVfJkv4Vw_IBm1FoWt';
+    const SUPABASE_URL = 'https://xnokiwccbzvmrajtzzuz.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_7UHAN9gNmRafI1S7cKbQ7A_qrFtEs6N';
     let supabaseClient = null;
     let currentPage = 1;
     let currentUsers = [];
@@ -677,7 +644,7 @@
       const sections = {
         overview: {
           title: 'Visão geral',
-          subtitle: 'Resumo da Loja Online e gerenciamento de contas.',
+          subtitle: 'Resumo do Clima Bom e gerenciamento de contas.',
         },
         resources: {
           title: 'Recursos do Supabase',
@@ -1203,7 +1170,6 @@
     }
 
     async function callAdmin(body, functionName = 'admin-dashboard') {
-      if (LOCAL_DEMO_MODE) return callLocalAdmin(body);
       const { data, error } = await supabaseClient.functions.invoke(functionName, { body });
       if (error) {
         let message = error.message || 'Falha ao falar com o servidor.';
@@ -1215,214 +1181,6 @@
       }
       if (!data || data.error) throw new Error(data?.error || 'O servidor não retornou os dados do painel.');
       return data;
-    }
-
-    function readLocalRecords(key) {
-      try {
-        const records = JSON.parse(localStorage.getItem(key) || '[]');
-        return Array.isArray(records) ? records : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function writeLocalRecords(key, records) {
-      localStorage.setItem(key, JSON.stringify(records));
-    }
-
-    function localAdminAds() {
-      return readLocalRecords(LOCAL_ADS_KEY).filter(ad => ad && ad.userId);
-    }
-
-    function localAdminOverview() {
-      const users = readLocalRecords(LOCAL_USERS_KEY);
-      const ads = localAdminAds();
-      const partnerCount = users.filter(user => user.plan === 'partner').length;
-      return {
-        users: users.length,
-        ads: ads.length,
-        pendingAds: ads.filter(ad => ad.moderationStatus === 'pending').length,
-        business: {
-          partnerCount,
-          mrr: partnerCount * 39.9,
-          whatsappClicks: 0,
-          openReports: 0,
-          adsByCategory: [],
-          adsByLocation: [],
-          activeBoosts: []
-        }
-      };
-    }
-
-    async function hashLocalAdminPassword(password, salt) {
-      const encoder = new TextEncoder();
-      const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
-      const bits = await crypto.subtle.deriveBits({
-        name: 'PBKDF2',
-        salt: encoder.encode(salt),
-        iterations: 120000,
-        hash: 'SHA-256'
-      }, key, 256);
-      return Array.from(new Uint8Array(bits), byte => byte.toString(16).padStart(2, '0')).join('');
-    }
-
-    async function callLocalAdmin(body) {
-      const users = readLocalRecords(LOCAL_USERS_KEY);
-      const ads = localAdminAds();
-      const pageSize = 25;
-      if (body.action === 'overview' || body.action === 'business-dashboard') {
-        const overview = localAdminOverview();
-        return body.action === 'overview' ? overview : { business: overview.business };
-      }
-      if (body.action === 'list-users') {
-        const search = String(body.search || '').trim().toLowerCase();
-        const filtered = users.filter(user => {
-          const matchesSearch = !search || `${user.name || ''} ${user.email || ''}`.toLowerCase().includes(search);
-          const matchesPlan = !body.planFilter || body.planFilter === 'all' || (user.plan || 'free') === body.planFilter;
-          const suspended = Boolean(user.is_blocked);
-          const matchesStatus = !body.accountFilter || body.accountFilter === 'all' || suspended === (body.accountFilter === 'suspended');
-          return matchesSearch && matchesPlan && matchesStatus;
-        });
-        const page = Math.max(1, Number(body.page) || 1);
-        const pageUsers = filtered.slice((page - 1) * pageSize, page * pageSize).map(user => ({
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          createdAt: user.createdAt,
-          lastSignInAt: user.createdAt,
-          bannedUntil: user.is_blocked ? '9999-12-31T23:59:59.999Z' : null,
-          plan: user.plan || 'free',
-          adLimit: [0, 50, 150].includes(Number(user.ad_limit)) ? Number(user.ad_limit) : 50,
-          storeType: user.store_type === 'pharmacy' ? 'pharmacy' : 'store',
-          partnerExpiresAt: null
-        }));
-        return { users: pageUsers, total: filtered.length, hasNext: page * pageSize < filtered.length };
-      }
-      if (body.action === 'create-store-account') {
-        const email = String(body.email || '').trim().toLowerCase();
-        const password = typeof body.password === 'string' ? body.password : '';
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
-          throw new Error('Informe um e-mail válido.');
-        }
-        if (password.length < 8 || new TextEncoder().encode(password).length > 72) {
-          throw new Error('A senha inicial deve ter entre 8 e 72 bytes.');
-        }
-        if (body.storeType !== 'store' && body.storeType !== 'pharmacy') {
-          throw new Error('Selecione Loja ou Farmácia para esta conta.');
-        }
-        if (users.some(user => String(user.email || '').toLowerCase() === email)) {
-          throw new Error('Já existe uma conta com este e-mail.');
-        }
-        const passwordSalt = crypto.randomUUID();
-        const newUser = {
-          id: crypto.randomUUID(),
-          email,
-          name: email.split('@')[0],
-          passwordSalt,
-          passwordHash: await hashLocalAdminPassword(password, passwordSalt),
-          createdAt: new Date().toISOString(),
-          is_blocked: false,
-          plan: 'free',
-          ad_limit: 50,
-          store_type: body.storeType
-        };
-        users.push(newUser);
-        writeLocalRecords(LOCAL_USERS_KEY, users);
-        return { created: true, user: { id: newUser.id, email, storeType: body.storeType } };
-      }
-      if (body.action === 'list-user-ads') {
-        return {
-          ads: ads.filter(ad => ad.userId === body.userId).map(ad => ({
-            ...ad,
-            createdAt: ad.timestamp ? new Date(ad.timestamp).toISOString() : new Date().toISOString(),
-            moderationStatus: ad.moderationStatus || 'approved',
-            imageUrl: ad.imageUrl || ad.image_url || null,
-            imageUrls: ad.images || ad.image_urls || []
-          }))
-        };
-      }
-      if (body.action === 'set-suspension') {
-        if (typeof body.suspended !== 'boolean') throw new Error('Informe se a conta deve ser suspensa ou reativada.');
-        const user = users.find(item => item.id === body.userId);
-        if (!user) throw new Error('A conta local não foi encontrada.');
-        user.is_blocked = body.suspended;
-        writeLocalRecords(LOCAL_USERS_KEY, users);
-        return { updated: true };
-      }
-      if (body.action === 'delete-user') {
-        const ownedIds = new Set(ads.filter(ad => ad.userId === body.userId).map(ad => ad.id));
-        writeLocalRecords(LOCAL_USERS_KEY, users.filter(user => user.id !== body.userId));
-        writeLocalRecords(LOCAL_ADS_KEY, readLocalRecords(LOCAL_ADS_KEY).filter(ad => ad.userId !== body.userId));
-        const favorites = readLocalRecords('olx_climabom_favs_v1');
-        writeLocalRecords('olx_climabom_favs_v1', favorites.filter(id => !ownedIds.has(id)));
-        return { deleted: true };
-      }
-      if (body.action === 'set-account-plan') {
-        const user = users.find(item => item.id === body.userId);
-        if (!user) throw new Error('A conta local não foi encontrada.');
-        user.plan = body.plan === 'partner' ? 'partner' : 'free';
-        writeLocalRecords(LOCAL_USERS_KEY, users);
-        return { updated: true };
-      }
-      if (body.action === 'set-ad-limit') {
-        const adLimit = Number(body.adLimit);
-        if (![0, 50, 150].includes(adLimit)) throw new Error('Selecione um limite de 50, 150 anúncios ou ilimitado.');
-        const user = users.find(item => item.id === body.userId);
-        if (!user) throw new Error('A conta local não foi encontrada.');
-        user.ad_limit = adLimit;
-        writeLocalRecords(LOCAL_USERS_KEY, users);
-        return { updated: true, adLimit };
-      }
-      if (body.action === 'set-store-type') {
-        if (body.storeType !== 'store' && body.storeType !== 'pharmacy') {
-          throw new Error('Selecione Loja ou Farmácia para esta conta.');
-        }
-        const user = users.find(item => item.id === body.userId);
-        if (!user) throw new Error('A conta local não foi encontrada.');
-        user.store_type = body.storeType;
-        writeLocalRecords(LOCAL_USERS_KEY, users);
-        return { updated: true, storeType: body.storeType };
-      }
-      if (body.action === 'list-moderation') {
-        const requestedStatus = body.status || 'all';
-        const filtered = ads.filter(ad => requestedStatus === 'all' || (ad.moderationStatus || 'approved') === requestedStatus);
-        return {
-          ads: filtered.map(ad => ({
-            ...ad,
-            id: ad.id,
-            status: ad.moderationStatus || 'approved',
-            imageUrls: ad.images || ad.image_urls || [],
-            createdAt: ad.timestamp ? new Date(ad.timestamp).toISOString() : new Date().toISOString()
-          })),
-          total: filtered.length,
-          hasNext: false
-        };
-      }
-      if (body.action === 'set-moderation') {
-        const allAds = readLocalRecords(LOCAL_ADS_KEY);
-        const ad = allAds.find(item => item.id === body.adId);
-        if (!ad) throw new Error('O anúncio local não foi encontrado.');
-        ad.moderationStatus = body.status;
-        writeLocalRecords(LOCAL_ADS_KEY, allAds);
-        return { updated: true };
-      }
-      if (body.action === 'delete-ad') {
-        writeLocalRecords(LOCAL_ADS_KEY, readLocalRecords(LOCAL_ADS_KEY).filter(ad => ad.id !== body.adId));
-        return { deleted: true };
-      }
-      if (body.action === 'set-ad-featured') {
-        const allAds = readLocalRecords(LOCAL_ADS_KEY);
-        const ad = allAds.find(item => item.id === body.adId && item.userId === body.userId);
-        if (!ad) throw new Error('O anúncio local não foi encontrado.');
-        ad.featured = Boolean(body.featured);
-        writeLocalRecords(LOCAL_ADS_KEY, allAds);
-        return { updated: true };
-      }
-      if (body.action === 'grant-boost') throw new Error('Turbinadas não estão disponíveis no modo local.');
-      if (body.action === 'list-reports') return { reports: [], total: 0, hasNext: false };
-      if (body.action === 'get-global-banner') return { banner: null };
-      if (body.action === 'set-global-banner') throw new Error('O banner global não é editável no modo local.');
-      throw new Error(`A ação "${body.action}" não está disponível no modo local.`);
     }
 
     function renderOverview(data) {
@@ -1543,8 +1301,6 @@
         ? users.map((user) => {
           const suspended = user.bannedUntil && new Date(user.bannedUntil).getTime() > Date.now();
             const partnerPlan = user.plan === 'partner';
-            const storeType = user.storeType === 'pharmacy' ? 'pharmacy' : 'store';
-          const adLimit = [0, 50, 150].includes(Number(user.adLimit)) ? Number(user.adLimit) : 50;
           const partnerExpiryTime = user.partnerExpiresAt ? new Date(user.partnerExpiresAt).getTime() : null;
           const partnerExpiryWarning = partnerPlan && partnerExpiryTime
           ? partnerExpiryTime <= Date.now()
@@ -1556,14 +1312,12 @@
           const partnerExpiryUrgent = partnerExpiryTime && partnerExpiryTime <= Date.now() + 7 * 86400000;
           const expanded = expandedUserIds.has(user.id);
             const planAction = `<button class="admin-button ${partnerPlan ? 'admin-neutral' : 'admin-primary'}" type="button" data-action="account-plan" data-user-id="${escapeHtml(user.id)}" data-plan="${partnerPlan ? 'free' : 'partner'}">${partnerPlan ? 'Desativar Parceira' : 'Ativar Parceira'}</button>`;
-          const storeTypeControl = `<label class="admin-user-type-control"><span>Tipo da vitrine</span><select class="admin-input" data-action="store-type" data-user-id="${escapeHtml(user.id)}" aria-label="Tipo da vitrine de ${escapeHtml(user.email || 'esta conta')}"><option value="store" ${storeType === 'store' ? 'selected' : ''}>Loja</option><option value="pharmacy" ${storeType === 'pharmacy' ? 'selected' : ''}>Farmácia</option></select></label>`;
-            const adLimitControl = `<label class="admin-user-type-control"><span>Limite de anúncios</span><select class="admin-input" data-action="ad-limit" data-user-id="${escapeHtml(user.id)}" aria-label="Limite de anúncios de ${escapeHtml(user.email || 'esta conta')}"><option value="50" ${adLimit === 50 ? 'selected' : ''}>50 anúncios</option><option value="150" ${adLimit === 150 ? 'selected' : ''}>150 anúncios</option><option value="0" ${adLimit === 0 ? 'selected' : ''}>Ilimitado</option></select></label>`;
           const expiryAction = partnerPlan
           ? `<button class="admin-button admin-neutral" type="button" data-action="plan-expiration" data-user-id="${escapeHtml(user.id)}">Alterar validade</button>`
           : '';
           const accountActions = user.id === currentAdminId
-            ? `<span class="admin-muted">Conta administradora</span>${storeTypeControl}${adLimitControl}${planAction}${expiryAction}`
-            : `${storeTypeControl}${adLimitControl}${planAction}${expiryAction}
+            ? `<span class="admin-muted">Conta administradora</span>${planAction}${expiryAction}`
+            : `${planAction}${expiryAction}
                 <button class="admin-button admin-neutral" type="button" data-action="suspension" data-user-id="${escapeHtml(user.id)}" data-suspended="${!suspended}">${suspended ? 'Reativar' : 'Suspender'}</button>
               <button class="admin-button admin-danger" type="button" data-action="delete" data-user-id="${escapeHtml(user.id)}" data-email="${escapeHtml(user.email)}">Excluir conta</button>`;
           const adsContent = expanded
@@ -1598,6 +1352,7 @@
           action: 'list-users',
           page,
           search: byId('userSearch').value.trim(),
+          planFilter: byId('userPlanFilter').value,
           accountFilter: byId('userAccountFilter').value,
         });
         renderUsers(data.users, data.total, data.hasNext);
@@ -1739,21 +1494,13 @@
       expandedUserIds.clear();
       saveAdminNavigationHistory(true);
       try {
-        if (LOCAL_DEMO_MODE) {
-          currentAdminId = 'local-admin';
-        } else {
-          const { data: userData, error: authError } = await supabaseClient.auth.getUser();
-          if (authError || !userData.user) throw new Error('Sua sessão expirou. Entre novamente.');
-          currentAdminId = userData.user.id;
-        }
+        const { data: userData, error: authError } = await supabaseClient.auth.getUser();
+        if (authError || !userData.user) throw new Error('Sua sessão expirou. Entre novamente.');
+        currentAdminId = userData.user.id;
         const overview = await callAdmin({ action: 'overview' });
         renderOverview(overview);
-        if (LOCAL_DEMO_MODE) {
-          showMessage(byId('dashboardMessage'), 'Modo de teste local: contas, lojas e anúncios são lidos deste navegador.');
-        } else {
-          startOnlinePresence();
-          await startServerMetricsUpdates();
-        }
+        startOnlinePresence();
+        await startServerMetricsUpdates();
         await loadUsers(1);
       } catch (error) {
         stopOnlinePresence();
@@ -1762,7 +1509,7 @@
         currentAdminId = '';
         byId('loginView').hidden = false;
         showMessage(byId('loginMessage'), error.message, true);
-        if (!LOCAL_DEMO_MODE) await supabaseClient.auth.signOut();
+        await supabaseClient.auth.signOut();
       } finally {
         endPageLoading();
       }
@@ -1787,15 +1534,6 @@
       showMessage(byId('loginMessage'), '');
       beginPageLoading('Entrando no painel...');
       try {
-        if (LOCAL_DEMO_MODE) {
-          if (byId('loginEmail').value.trim().toLowerCase() !== LOCAL_ADMIN_EMAIL ||
-            byId('loginPassword').value !== LOCAL_ADMIN_PASSWORD) {
-            showMessage(byId('loginMessage'), 'Use as credenciais locais exibidas nesta página.', true);
-            return;
-          }
-          await loadDashboard();
-          return;
-        }
         const { error } = await supabaseClient.auth.signInWithPassword({
           email: byId('loginEmail').value.trim(),
           password: byId('loginPassword').value,
@@ -1852,39 +1590,8 @@
       }, 300);
     };
     byId('userSearch').addEventListener('input', scheduleUserSearch);
+    byId('userPlanFilter').addEventListener('change', () => loadUsers(1).catch((error) => showMessage(byId('dashboardMessage'), error.message, true)));
     byId('userAccountFilter').addEventListener('change', () => loadUsers(1).catch((error) => showMessage(byId('dashboardMessage'), error.message, true)));
-    byId('toggleCreateStoreForm').addEventListener('click', () => {
-      const form = byId('createStoreForm');
-      form.hidden = !form.hidden;
-      byId('toggleCreateStoreForm').setAttribute('aria-expanded', String(!form.hidden));
-      if (!form.hidden) byId('createStoreEmail').focus();
-    });
-    byId('createStoreForm').addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const submit = byId('createStoreSubmit');
-      const message = byId('createStoreMessage');
-      submit.disabled = true;
-      showMessage(message, 'Criando conta...');
-      try {
-        const result = await callAdmin({
-          action: 'create-store-account',
-          email: byId('createStoreEmail').value.trim(),
-          password: byId('createStorePassword').value,
-          storeType: byId('createStoreType').value
-        });
-        if (result.created !== true) throw new Error('O servidor não confirmou a criação da conta.');
-        byId('createStoreForm').reset();
-        showMessage(message, 'Conta criada. Entregue ao dono o e-mail e a senha inicial informada.');
-        await loadUsers(1).catch((error) =>
-          showMessage(byId('dashboardMessage'), `Conta criada, mas a lista não atualizou: ${error.message}`, true)
-        );
-      } catch (error) {
-        showMessage(message, error.message || 'Não foi possível criar a conta.');
-        message.classList.add('admin-alert-error');
-      } finally {
-        submit.disabled = false;
-      }
-    });
     byId('previousPage').addEventListener('click', () => {
       if (currentPage > 1) loadUsers(currentPage - 1).catch((error) => showMessage(byId('dashboardMessage'), error.message, true));
     });
@@ -2017,14 +1724,12 @@
       try {
         stopOnlinePresence();
         stopServerMetricsUpdates();
-        if (!LOCAL_DEMO_MODE) {
-          const { error } = await supabaseClient.auth.signOut();
-          if (error) throw error;
-        }
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) throw error;
         byId('dashboardView').hidden = true;
         byId('loginView').hidden = false;
         currentAdminId = '';
-        showMessage(byId('loginMessage'), 'Sessão local encerrada.');
+        showMessage(byId('loginMessage'), 'Sessão encerrada.');
       } catch (error) {
         showMessage(byId('dashboardMessage'), error.message || 'Não foi possível encerrar a sessão.', true);
       } finally {
@@ -2104,7 +1809,7 @@
           }
           const confirmation = plan === 'partner'
             ? `Ativar a Loja Parceira para ${currentUsers.find((user) => user.id === userId)?.email || 'esta conta'} até ${expiresAt || 'sem vencimento'}? Confirme que a contratação foi validada.`
-            : `Desativar a Loja Parceira para ${currentUsers.find((user) => user.id === userId)?.email || 'esta conta'}? Os anúncios permanecerão cadastrados, mas os destaques e turbinadas ativas serão encerrados.`;
+            : `Desativar a Loja Parceira para ${currentUsers.find((user) => user.id === userId)?.email || 'esta conta'}? Os 3 anúncios mais recentes serão mantidos; os demais e suas fotos serão excluídos permanentemente. Destaques e turbinadas ativas serão encerrados.`;
           if (!window.confirm(confirmation)) return;
           const result = await callAdmin({ action: 'set-account-plan', userId, plan, expiresAt });
           loadedUserAds.delete(userId);
@@ -2120,7 +1825,7 @@
             }
           }
           const messages = [result.downgradedFromPartner
-            ? 'Parceria desativada. Os anúncios permanecem cadastrados; destaques e turbinadas foram encerrados.'
+            ? `Parceria desativada. ${result.retainedAds} anúncios mais recentes mantidos e ${result.deletedAds} excedentes removidos.`
             : `Plano atualizado para ${planLabel}.`];
           if (result.storageCleanupWarning) messages.push(result.storageCleanupWarning);
           if (adsReloadError) messages.push('Não foi possível atualizar a lista de anúncios no painel.');
@@ -2153,11 +1858,11 @@
         if (button.dataset.action === 'suspension') {
           const suspended = button.dataset.suspended === 'true';
           const confirmation = suspended
-            ? 'Suspender esta conta e bloquear a loja? O usuário não poderá entrar até ser reativado.'
-            : 'Reativar esta conta e desbloquear a loja?';
+            ? 'Suspender esta conta? O usuário não poderá entrar até ser reativado.'
+            : 'Reativar esta conta e permitir novo acesso?';
           if (!window.confirm(confirmation)) return;
           await callAdmin({ action: 'set-suspension', userId, suspended });
-          showMessage(byId('dashboardMessage'), suspended ? 'Conta suspensa e loja bloqueada.' : 'Conta reativada e loja desbloqueada.');
+          showMessage(byId('dashboardMessage'), 'Ação concluída.');
         } else if (button.dataset.action === 'delete') {
           const email = button.dataset.email;
           if (!window.confirm(`Excluir permanentemente a conta ${email} e os dados associados?`)) return;
@@ -2197,76 +1902,9 @@
         endPageLoading();
       }
     });
-    byId('userList').addEventListener('change', async (event) => {
-      const select = event.target.closest('select[data-action="store-type"], select[data-action="ad-limit"]');
-      if (!select) return;
-      const userId = select.dataset.userId;
-      if (select.dataset.action === 'ad-limit') {
-        const adLimit = Number(select.value);
-        const previousAdLimit = currentUsers.find((user) => user.id === userId)?.adLimit ?? 50;
-        if (![0, 50, 150].includes(adLimit)) {
-          select.value = String(previousAdLimit);
-          showMessage(byId('dashboardMessage'), 'Selecione 50, 150 anúncios ou ilimitado.', true);
-          return;
-        }
-        select.disabled = true;
-        beginPageLoading('Atualizando limite de anúncios...');
-        try {
-          const result = await callAdmin({ action: 'set-ad-limit', userId, adLimit });
-          if (result.updated !== true) throw new Error('O servidor não confirmou a alteração do limite.');
-          currentUsers = currentUsers.map((user) => user.id === userId ? { ...user, adLimit } : user);
-          showMessage(
-            byId('dashboardMessage'),
-            adLimit === 0 ? 'Limite de anúncios atualizado para ilimitado.' : `Limite de anúncios atualizado para ${adLimit}.`,
-          );
-        } catch (error) {
-          select.value = String(previousAdLimit);
-          showMessage(byId('dashboardMessage'), error.message || 'Não foi possível atualizar o limite de anúncios.', true);
-        } finally {
-          select.disabled = false;
-          endPageLoading();
-        }
-        return;
-      }
-      const storeType = select.value;
-      const previousStoreType = currentUsers.find((user) => user.id === userId)?.storeType || 'store';
-      if (storeType !== 'store' && storeType !== 'pharmacy') {
-        select.value = previousStoreType;
-        showMessage(byId('dashboardMessage'), 'Selecione Loja ou Farmácia para esta conta.', true);
-        return;
-      }
-
-      select.disabled = true;
-      beginPageLoading('Atualizando tipo da loja...');
-      try {
-        const result = await callAdmin({ action: 'set-store-type', userId, storeType });
-        if (result.updated !== true) throw new Error('O servidor não confirmou a alteração do tipo da loja.');
-        currentUsers = currentUsers.map((user) => user.id === userId ? { ...user, storeType } : user);
-        showMessage(
-          byId('dashboardMessage'),
-          storeType === 'pharmacy'
-            ? 'Conta atualizada para Farmácia; a loja usará o tema Farmanobre com os anúncios desta conta.'
-            : 'Conta atualizada para Loja; a vitrine mostrará as categorias disponíveis.',
-        );
-      } catch (error) {
-        select.value = previousStoreType;
-        showMessage(byId('dashboardMessage'), error.message || 'Não foi possível atualizar o tipo da loja.', true);
-      } finally {
-        select.disabled = false;
-        endPageLoading();
-      }
-    });
-
-    byId('loginSubtitle').textContent = LOCAL_DEMO_MODE
-      ? 'Modo de teste local — os dados ficam neste navegador.'
-      : 'Entre com o e-mail confirmado da conta administradora do Supabase.';
-    byId('localAdminCredentials').hidden = !LOCAL_DEMO_MODE;
 
     beginPageLoading('Verificando acesso...');
-    if (LOCAL_DEMO_MODE) {
-      showMessage(byId('loginMessage'), 'Os dados são salvos neste navegador e não são enviados ao Supabase.');
-      endPageLoading();
-    } else if (!window.supabase) {
+    if (!window.supabase) {
       showMessage(byId('loginMessage'), 'O serviço de autenticação não carregou. Atualize a página e tente novamente.', true);
       endPageLoading();
     } else {

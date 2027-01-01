@@ -62,106 +62,27 @@ create table if not exists public.user_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   avatar_url text,
   banner_url text,
-  store_slug text,
-  store_name text,
-  store_type text not null default 'store',
-  is_blocked boolean not null default false,
   animal_avatar text not null default '🦁'
     check (animal_avatar in ('🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🦁', '🐸', '🐵', '🐢')),
   updated_at timestamptz not null default now()
 );
 
 alter table public.user_profiles
-  add column if not exists banner_url text,
-  add column if not exists store_slug text,
-  add column if not exists store_name text,
-  add column if not exists store_type text not null default 'store',
-  add column if not exists is_blocked boolean not null default false;
-
-update public.user_profiles
-set is_blocked = coalesce(is_blocked, false),
-    store_type = coalesce(store_type, 'store')
-where is_blocked is null or store_type is null;
+  add column if not exists banner_url text;
 
 alter table public.user_profiles
-  alter column animal_avatar set default '🦁',
-  alter column store_type set default 'store',
-  alter column store_type set not null,
-  alter column is_blocked set default false,
-  alter column is_blocked set not null;
-
-do $$
-begin
-  if not exists (
-    select 1
-    from pg_constraint
-    where conrelid = 'public.user_profiles'::regclass
-      and conname = 'user_profiles_store_slug_key'
-  ) then
-    alter table public.user_profiles
-      add constraint user_profiles_store_slug_key unique (store_slug);
-  end if;
-  if not exists (
-    select 1
-    from pg_constraint
-    where conrelid = 'public.user_profiles'::regclass
-      and conname = 'user_profiles_store_slug_format_check'
-  ) then
-    alter table public.user_profiles
-      add constraint user_profiles_store_slug_format_check
-      check (store_slug is null or store_slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$');
-  end if;
-  if not exists (
-    select 1
-    from pg_constraint
-    where conrelid = 'public.user_profiles'::regclass
-      and conname = 'user_profiles_store_type_check'
-  ) then
-    alter table public.user_profiles
-      add constraint user_profiles_store_type_check
-      check (store_type in ('store', 'pharmacy'));
-  end if;
-end;
-$$;
-
-create or replace function public.create_default_user_profile()
-returns trigger
-language plpgsql
-security definer
-set search_path = public, pg_temp
-as $$
-begin
-  insert into public.user_profiles (user_id)
-  values (new.id)
-  on conflict (user_id) do nothing;
-  return new;
-end;
-$$;
-
-drop trigger if exists create_default_user_profile on auth.users;
-create trigger create_default_user_profile
-  after insert on auth.users
-  for each row execute function public.create_default_user_profile();
-
-insert into public.user_profiles (user_id)
-select id
-from auth.users
-on conflict (user_id) do nothing;
+  alter column animal_avatar set default '🦁';
 
 alter table public.user_profiles enable row level security;
 grant select on public.user_profiles to anon, authenticated;
-revoke insert, update on public.user_profiles from authenticated;
-grant insert (user_id, avatar_url, banner_url, store_slug, store_name, animal_avatar, updated_at)
-  on public.user_profiles to authenticated;
-grant update (user_id, avatar_url, banner_url, store_slug, store_name, animal_avatar, updated_at)
-  on public.user_profiles to authenticated;
-grant all on public.user_profiles to service_role;
+grant insert, update on public.user_profiles to authenticated;
+grant delete on public.user_profiles to service_role;
 
 drop policy if exists "Anyone can view user profiles" on public.user_profiles;
 create policy "Anyone can view user profiles"
   on public.user_profiles for select
   to anon, authenticated
-  using (not is_blocked or user_id = (select auth.uid()));
+  using (true);
 
 drop policy if exists "Users can insert their own profile" on public.user_profiles;
 create policy "Users can insert their own profile"
@@ -176,57 +97,15 @@ create policy "Users can update their own profile"
   using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()));
 
-drop function if exists public.get_public_store_by_slug(text);
-create function public.get_public_store_by_slug(p_slug text)
-returns table(store_user_id uuid, store_name text, store_is_blocked boolean, store_type text)
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select
-    case when profile.is_blocked then null::uuid else profile.user_id end,
-    case when profile.is_blocked then null::text else profile.store_name end,
-    profile.is_blocked,
-    case when profile.is_blocked then null::text else profile.store_type end
-  from public.user_profiles as profile
-  where profile.store_slug = lower(btrim(p_slug))
-  limit 1;
-$$;
-
-revoke all on function public.get_public_store_by_slug(text) from public;
-grant execute on function public.get_public_store_by_slug(text) to anon, authenticated;
-
 create table if not exists public.account_plans (
   user_id uuid primary key references auth.users(id) on delete cascade,
   plan text not null default 'free' check (plan in ('free', 'partner')),
-  ad_limit integer not null default 50,
   partner_expires_at timestamptz,
   updated_at timestamptz not null default now()
 );
 
 alter table public.account_plans
-  add column if not exists partner_expires_at timestamptz,
-  add column if not exists ad_limit integer not null default 50;
-
-update public.account_plans
-set ad_limit = 50
-where ad_limit not in (0, 50, 150);
-
-do $$
-begin
-  if not exists (
-    select 1
-    from pg_constraint
-    where conrelid = 'public.account_plans'::regclass
-      and conname = 'account_plans_ad_limit_check'
-  ) then
-    alter table public.account_plans
-      add constraint account_plans_ad_limit_check
-      check (ad_limit in (0, 50, 150));
-  end if;
-end;
-$$;
+  add column if not exists partner_expires_at timestamptz;
 
 create index if not exists account_plans_partner_expires_at_idx
   on public.account_plans (partner_expires_at)
@@ -290,6 +169,7 @@ security definer
 set search_path = public, pg_temp
 as $$
 declare
+  account_plan text;
   account_ad_count bigint;
   account_ad_limit integer;
 begin
@@ -299,14 +179,12 @@ begin
 
   perform pg_advisory_xact_lock(hashtextextended(new.user_id::text, 0));
 
-  select ad_limit into account_ad_limit
+  select plan into account_plan
   from public.account_plans
   where user_id = new.user_id;
 
-  account_ad_limit := coalesce(account_ad_limit, 50);
-  if account_ad_limit = 0 then
-    return new;
-  end if;
+  account_plan := coalesce(account_plan, 'free');
+  account_ad_limit := case when account_plan = 'partner' then 50 else 3 end;
 
   select count(*) into account_ad_count
   from public.ads
@@ -315,7 +193,10 @@ begin
   if account_ad_count >= account_ad_limit then
     raise exception using
       errcode = 'P0001',
-      message = 'AD_ACCOUNT_LIMIT:' || account_ad_limit::text;
+      message = case
+        when account_plan = 'partner' then 'AD_PLAN_LIMIT:partner:50'
+        else 'AD_PLAN_LIMIT:free:3'
+      end;
   end if;
 
   return new;
@@ -491,10 +372,16 @@ set search_path = public, pg_temp
 as $$
 declare
   changed_at timestamptz := now();
+  previous_plan text;
 begin
   if target_plan not in ('free', 'partner') then
     raise exception using errcode = '22023', message = 'O plano solicitado não é válido.';
   end if;
+
+  select plan into previous_plan
+  from public.account_plans
+  where user_id = target_user_id
+  for update;
 
   insert into public.account_plans (user_id, plan, updated_at)
   values (target_user_id, target_plan, changed_at)
@@ -507,10 +394,22 @@ begin
     where user_id = target_user_id
       and expires_at > changed_at;
 
-    delete from public.featured_ads as featured
-    using public.ads as ad
-    where featured.ad_id = ad.id
-      and ad.user_id = target_user_id;
+    if previous_plan = 'partner' then
+      delete from public.featured_ads as featured
+      using public.ads as ad
+      where featured.ad_id = ad.id
+        and ad.user_id = target_user_id;
+
+      delete from public.ads
+      where user_id = target_user_id
+        and id not in (
+          select id
+          from public.ads
+          where user_id = target_user_id
+          order by created_at desc, id desc
+          limit 3
+        );
+    end if;
   end if;
 end;
 $$;
@@ -627,18 +526,7 @@ drop policy if exists "Anyone can view ads" on public.ads;
 create policy "Anyone can view ads"
   on public.ads for select
   to anon, authenticated
-  using (
-    moderation_status = 'approved'
-    and (
-      user_id is null
-      or exists (
-        select 1
-        from public.user_profiles as profile
-        where profile.user_id = ads.user_id
-          and not profile.is_blocked
-      )
-    )
-  );
+  using (moderation_status = 'approved');
 
 drop policy if exists ads_owner_select on public.ads;
 create policy ads_owner_select
