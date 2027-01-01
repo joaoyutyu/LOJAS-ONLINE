@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Painel administrativo — Clima Bom</title>
+  <title>Painel administrativo — Loja Online</title>
   <meta name="robots" content="noindex, nofollow" />
   <script>window.CLIMA_BOM_LOCAL_DEMO = false;</script>
   <script>
@@ -315,7 +315,7 @@
   </div>
   <div class="admin-shell">
     <header class="admin-topbar">
-      <a class="admin-brand" href="./index.html">Clima Bom <span class="admin-brand-label">/ Administração</span></a>
+      <a class="admin-brand" href="./index.html">Loja Online <span class="admin-brand-label">/ Administração</span></a>
       <button id="themeToggle" type="button" title="Alternar tema" aria-label="Alternar entre tema claro e escuro" aria-pressed="true">
         <i id="themeIcon" data-lucide="sun" aria-hidden="true"></i>
       </button>
@@ -324,8 +324,8 @@
     <main>
       <section id="loginView" class="admin-panel admin-login">
         <h1 class="admin-title">Painel administrativo</h1>
-        <p class="admin-subtitle">Modo de teste local — os dados ficam neste navegador.</p>
-        <p class="admin-muted">Acesso de demonstração: <strong>admin@local.test</strong> / <strong>climabom-local</strong></p>
+        <p id="loginSubtitle" class="admin-subtitle"></p>
+        <p id="localAdminCredentials" class="admin-muted" hidden>Acesso local de demonstração: <strong>admin@local.test</strong> / <strong>lojaonline-local</strong></p>
         <form id="loginForm">
           <label class="admin-label" for="loginEmail">E-mail</label>
           <input id="loginEmail" class="admin-input" type="email" autocomplete="username" required />
@@ -375,7 +375,7 @@
         <div class="admin-toolbar">
           <div>
               <h1 id="dashboardTitle" class="admin-title">Visão geral</h1>
-              <p id="dashboardSubtitle" class="admin-subtitle">Resumo do Clima Bom e gerenciamento de contas.</p>
+              <p id="dashboardSubtitle" class="admin-subtitle">Resumo da Loja Online e gerenciamento de contas.</p>
           </div>
           <div class="admin-toolbar-actions">
             <button id="refreshButton" class="admin-button admin-neutral" type="button">Atualizar</button>
@@ -578,7 +578,7 @@
     const LOCAL_ADS_KEY = 'olx_climabom_my_ads_v1';
     const LOCAL_SESSION_KEY = 'olx_climabom_local_session_v1';
     const LOCAL_ADMIN_EMAIL = 'admin@local.test';
-    const LOCAL_ADMIN_PASSWORD = 'climabom-local';
+    const LOCAL_ADMIN_PASSWORD = 'lojaonline-local';
     const SUPABASE_URL = 'https://ofpmvubwbvfhhbkqcfeo.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_nlMOmw2Nx34UmTVfJkv4Vw_IBm1FoWt';
     let supabaseClient = null;
@@ -658,7 +658,7 @@
       const sections = {
         overview: {
           title: 'Visão geral',
-          subtitle: 'Resumo do Clima Bom e gerenciamento de contas.',
+          subtitle: 'Resumo da Loja Online e gerenciamento de contas.',
         },
         resources: {
           title: 'Recursos do Supabase',
@@ -1261,6 +1261,7 @@
           lastSignInAt: user.createdAt,
           bannedUntil: user.is_blocked ? '9999-12-31T23:59:59.999Z' : null,
           plan: user.plan || 'free',
+          adLimit: [0, 50, 150].includes(Number(user.ad_limit)) ? Number(user.ad_limit) : 50,
           storeType: user.store_type === 'pharmacy' ? 'pharmacy' : 'store',
           partnerExpiresAt: null
         }));
@@ -1299,6 +1300,15 @@
         user.plan = body.plan === 'partner' ? 'partner' : 'free';
         writeLocalRecords(LOCAL_USERS_KEY, users);
         return { updated: true };
+      }
+      if (body.action === 'set-ad-limit') {
+        const adLimit = Number(body.adLimit);
+        if (![0, 50, 150].includes(adLimit)) throw new Error('Selecione um limite de 50, 150 anúncios ou ilimitado.');
+        const user = users.find(item => item.id === body.userId);
+        if (!user) throw new Error('A conta local não foi encontrada.');
+        user.ad_limit = adLimit;
+        writeLocalRecords(LOCAL_USERS_KEY, users);
+        return { updated: true, adLimit };
       }
       if (body.action === 'set-store-type') {
         if (body.storeType !== 'store' && body.storeType !== 'pharmacy') {
@@ -1471,6 +1481,7 @@
           const suspended = user.bannedUntil && new Date(user.bannedUntil).getTime() > Date.now();
             const partnerPlan = user.plan === 'partner';
             const storeType = user.storeType === 'pharmacy' ? 'pharmacy' : 'store';
+          const adLimit = [0, 50, 150].includes(Number(user.adLimit)) ? Number(user.adLimit) : 50;
           const partnerExpiryTime = user.partnerExpiresAt ? new Date(user.partnerExpiresAt).getTime() : null;
           const partnerExpiryWarning = partnerPlan && partnerExpiryTime
           ? partnerExpiryTime <= Date.now()
@@ -1483,12 +1494,13 @@
           const expanded = expandedUserIds.has(user.id);
             const planAction = `<button class="admin-button ${partnerPlan ? 'admin-neutral' : 'admin-primary'}" type="button" data-action="account-plan" data-user-id="${escapeHtml(user.id)}" data-plan="${partnerPlan ? 'free' : 'partner'}">${partnerPlan ? 'Desativar Parceira' : 'Ativar Parceira'}</button>`;
           const storeTypeControl = `<label class="admin-user-type-control"><span>Tipo da vitrine</span><select class="admin-input" data-action="store-type" data-user-id="${escapeHtml(user.id)}" aria-label="Tipo da vitrine de ${escapeHtml(user.email || 'esta conta')}"><option value="store" ${storeType === 'store' ? 'selected' : ''}>Loja</option><option value="pharmacy" ${storeType === 'pharmacy' ? 'selected' : ''}>Farmácia</option></select></label>`;
+            const adLimitControl = `<label class="admin-user-type-control"><span>Limite de anúncios</span><select class="admin-input" data-action="ad-limit" data-user-id="${escapeHtml(user.id)}" aria-label="Limite de anúncios de ${escapeHtml(user.email || 'esta conta')}"><option value="50" ${adLimit === 50 ? 'selected' : ''}>50 anúncios</option><option value="150" ${adLimit === 150 ? 'selected' : ''}>150 anúncios</option><option value="0" ${adLimit === 0 ? 'selected' : ''}>Ilimitado</option></select></label>`;
           const expiryAction = partnerPlan
           ? `<button class="admin-button admin-neutral" type="button" data-action="plan-expiration" data-user-id="${escapeHtml(user.id)}">Alterar validade</button>`
           : '';
           const accountActions = user.id === currentAdminId
-            ? `<span class="admin-muted">Conta administradora</span>${storeTypeControl}${planAction}${expiryAction}`
-            : `${storeTypeControl}${planAction}${expiryAction}
+            ? `<span class="admin-muted">Conta administradora</span>${storeTypeControl}${adLimitControl}${planAction}${expiryAction}`
+            : `${storeTypeControl}${adLimitControl}${planAction}${expiryAction}
                 <button class="admin-button admin-neutral" type="button" data-action="suspension" data-user-id="${escapeHtml(user.id)}" data-suspended="${!suspended}">${suspended ? 'Reativar' : 'Suspender'}</button>
               <button class="admin-button admin-danger" type="button" data-action="delete" data-user-id="${escapeHtml(user.id)}" data-email="${escapeHtml(user.email)}">Excluir conta</button>`;
           const adsContent = expanded
@@ -1999,7 +2011,7 @@
           }
           const confirmation = plan === 'partner'
             ? `Ativar a Loja Parceira para ${currentUsers.find((user) => user.id === userId)?.email || 'esta conta'} até ${expiresAt || 'sem vencimento'}? Confirme que a contratação foi validada.`
-            : `Desativar a Loja Parceira para ${currentUsers.find((user) => user.id === userId)?.email || 'esta conta'}? Os 3 anúncios mais recentes serão mantidos; os demais e suas fotos serão excluídos permanentemente. Destaques e turbinadas ativas serão encerrados.`;
+            : `Desativar a Loja Parceira para ${currentUsers.find((user) => user.id === userId)?.email || 'esta conta'}? Os anúncios permanecerão cadastrados, mas os destaques e turbinadas ativas serão encerrados.`;
           if (!window.confirm(confirmation)) return;
           const result = await callAdmin({ action: 'set-account-plan', userId, plan, expiresAt });
           loadedUserAds.delete(userId);
@@ -2015,7 +2027,7 @@
             }
           }
           const messages = [result.downgradedFromPartner
-            ? `Parceria desativada. ${result.retainedAds} anúncios mais recentes mantidos e ${result.deletedAds} excedentes removidos.`
+            ? 'Parceria desativada. Os anúncios permanecem cadastrados; destaques e turbinadas foram encerrados.'
             : `Plano atualizado para ${planLabel}.`];
           if (result.storageCleanupWarning) messages.push(result.storageCleanupWarning);
           if (adsReloadError) messages.push('Não foi possível atualizar a lista de anúncios no painel.');
@@ -2093,9 +2105,36 @@
       }
     });
     byId('userList').addEventListener('change', async (event) => {
-      const select = event.target.closest('select[data-action="store-type"]');
+      const select = event.target.closest('select[data-action="store-type"], select[data-action="ad-limit"]');
       if (!select) return;
       const userId = select.dataset.userId;
+      if (select.dataset.action === 'ad-limit') {
+        const adLimit = Number(select.value);
+        const previousAdLimit = currentUsers.find((user) => user.id === userId)?.adLimit ?? 50;
+        if (![0, 50, 150].includes(adLimit)) {
+          select.value = String(previousAdLimit);
+          showMessage(byId('dashboardMessage'), 'Selecione 50, 150 anúncios ou ilimitado.', true);
+          return;
+        }
+        select.disabled = true;
+        beginPageLoading('Atualizando limite de anúncios...');
+        try {
+          const result = await callAdmin({ action: 'set-ad-limit', userId, adLimit });
+          if (result.updated !== true) throw new Error('O servidor não confirmou a alteração do limite.');
+          currentUsers = currentUsers.map((user) => user.id === userId ? { ...user, adLimit } : user);
+          showMessage(
+            byId('dashboardMessage'),
+            adLimit === 0 ? 'Limite de anúncios atualizado para ilimitado.' : `Limite de anúncios atualizado para ${adLimit}.`,
+          );
+        } catch (error) {
+          select.value = String(previousAdLimit);
+          showMessage(byId('dashboardMessage'), error.message || 'Não foi possível atualizar o limite de anúncios.', true);
+        } finally {
+          select.disabled = false;
+          endPageLoading();
+        }
+        return;
+      }
       const storeType = select.value;
       const previousStoreType = currentUsers.find((user) => user.id === userId)?.storeType || 'store';
       if (storeType !== 'store' && storeType !== 'pharmacy') {
@@ -2124,6 +2163,11 @@
         endPageLoading();
       }
     });
+
+    byId('loginSubtitle').textContent = LOCAL_DEMO_MODE
+      ? 'Modo de teste local — os dados ficam neste navegador.'
+      : 'Entre com o e-mail confirmado da conta administradora do Supabase.';
+    byId('localAdminCredentials').hidden = !LOCAL_DEMO_MODE;
 
     beginPageLoading('Verificando acesso...');
     if (LOCAL_DEMO_MODE) {

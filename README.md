@@ -1,10 +1,10 @@
-# olx-clima-bom
+# Loja Online
 
 As categorias de anúncios incluem Imóveis, Autos e Moto, Eletrônicos e Celulares, Móveis e Casa, Eletrodomésticos, Farmácia, Comida, Serviços Locais, Moda e Calçados e Variedades. As categorias Farmácia e Comida estão disponíveis na navegação e no formulário de publicação.
 
 ## Aplicativo Android (APK)
 
-O projeto Android fica em `android-app/` e contém dois apps independentes: Clima Bom Compra e Venda abre `https://joaoyutyu.github.io/olx-clima-bom/`, enquanto Clima Bom Compra e Venda Admin abre `https://joaoyutyu.github.io/olx-clima-bom/admin.html`. Os dois usam a logo do site, têm IDs próprios, podem ser instalados juntos e precisam de internet. As barras superior e inferior do Android acompanham o tema claro/escuro da página. Links externos são abertos no navegador do aparelho; no app público, o seletor de fotos do Android é usado para enviar imagens.
+O projeto Android fica em `android-app/` e contém dois apps independentes: Loja Online abre `https://joaoyutyu.github.io/LOJAS-ONLINE/`, enquanto Loja Online Admin abre `https://joaoyutyu.github.io/LOJAS-ONLINE/admin.html`. Os dois usam a logo do site, têm IDs próprios, podem ser instalados juntos e precisam de internet. As barras superior e inferior do Android acompanham o tema claro/escuro da página. Links externos são abertos no navegador do aparelho; no app público, o seletor de fotos do Android é usado para enviar imagens.
 
 Para gerar os APKs assinados de distribuição, use `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build-apk.ps1` dentro de `android-app/`; acrescente `-Module admin` para gerar o aplicativo administrativo. Os arquivos finais ficam em `android-app/dist/clima-bom-compra-e-venda.apk` e `android-app/dist/clima-bom-compra-e-venda-admin.apk`. O script cria uma chave de distribuição na primeira execução e guarda a chave e a senha protegida pelo Windows fora do projeto. Preserve esses arquivos: são necessários para assinar futuras atualizações que possam ser instaladas sobre os APKs atuais. Builds feitos diretamente pelo Android Studio não usam essa chave automaticamente.
 
@@ -16,15 +16,19 @@ O site e o painel estão configurados para o projeto Supabase selecionado (`CLIM
 
 A vitrine pública fica em `/` (ou `/?loja=slug`) e permite navegar sem login; nela, as opções de entrar e anunciar ficam ocultas. O dono acessa `/?acesso=dono`, que abre a tela de login e habilita a gestão dos anúncios. Esse acesso não mostra favoritos nem chamadas públicas de anúncio; depois de entrar, o botão “Adicionar anúncio” fica no perfil. Na conta do dono, os links público da loja e de acesso do dono podem ser copiados.
 
-Execute o arquivo `supabase_setup.sql` no SQL Editor do projeto Supabase para configurar os anúncios, fotos, perfis públicos e planos de conta. Ele cria as contas existentes e novas no Plano Loja Grátis, com limite de 3 anúncios; contas confirmadas manualmente no Plano Loja Parceira podem cadastrar até 50. O limite é conferido na função de publicação e no banco, inclusive para anúncios pendentes.
+No Supabase, configure o Site URL de Authentication como `https://joaoyutyu.github.io/LOJAS-ONLINE/` e permita redirects nesse endereço (por exemplo, `https://joaoyutyu.github.io/LOJAS-ONLINE/**`).
 
-Para habilitar as lojas isoladas por URL, aplique `supabase/migrations/20261231193000_store_isolation_and_blocking.sql` antes de implantar o painel atualizado. O `supabase_setup.sql` também contém essa estrutura para instalações novas; o perfil da conta gera o link público `?loja=slug`, e a função `get_public_store_by_slug` informa com segurança quando uma loja está bloqueada.
+Execute o arquivo `supabase_setup.sql` no SQL Editor do projeto Supabase para configurar os anúncios, fotos, perfis públicos e planos de conta. O limite de cada conta é configurado pelo administrador como 50, 150 ou ilimitado; as contas existentes e novas começam com limite de 50. Reduzir o limite não exclui anúncios já cadastrados.
+
+Em um projeto existente, aplique `supabase/migrations/20270101003743_configurable_account_ad_limits.sql` e implante novamente `publish-ad` e `admin-dashboard` para ativar o limite configurável.
+
+Para habilitar as lojas isoladas por URL, aplique `supabase/migrations/20261231193000_store_isolation_and_blocking.sql` antes de implantar o painel atualizado. Para adicionar o tipo de vitrine Loja/Farmácia a um projeto existente, aplique também `supabase/migrations/20261231210500_store_account_type.sql` e implante novamente `admin-dashboard`. O `supabase_setup.sql` contém ambas as estruturas para instalações novas. A Farmácia recebe tema visual próprio e mostra somente anúncios da categoria Farmácia; a Loja mantém todas as categorias.
 
 Implante a função de exclusão de conta com `supabase functions deploy delete-account`. Ela exige uma sessão autenticada e remove anúncios, fotos, perfil, registros de moderação, todos os objetos do Storage pertencentes à conta e a conta de autenticação (incluindo o e-mail ativo).
 
-Implante também as funções atualizadas com `supabase functions deploy moderate-and-publish-ad` e `supabase functions deploy admin-dashboard`. Depois de confirmar a contratação pelo WhatsApp, a equipe ativa ou desativa o Plano Loja Parceira na lista de usuários do painel administrativo. Ao desativar, a conta volta ao Plano Loja Grátis, mantém os 3 anúncios mais recentes e exclui permanentemente os anúncios excedentes e suas fotos; destaques e turbinadas ativas também são encerrados. A pessoa deve recarregar o site para ver o plano atualizado.
+Implante `publish-ad` para publicar anúncios imediatamente, sem verificação automática prévia. Implante `admin-dashboard` e `admin-approve-ad` para habilitar o painel administrativo; `delete-account` e `report-ad` habilitam exclusão de conta e denúncias. A Loja Parceira continua controlando os benefícios de destaque e turbinadas; ela não altera o limite de anúncios definido para cada conta. Ao desativar a parceria, anúncios existentes permanecem cadastrados, enquanto destaques e turbinadas ativas são encerrados.
 
-Contas Loja Parceira têm limite de 50 anúncios e podem turbinar até 2 anúncios por mês, com duração escolhida de 1, 2 ou 3 dias. A contagem mensal e a expiração são validadas no banco Supabase; somente anúncios aprovados podem ser turbinados. Execute primeiro o `supabase_setup.sql` atualizado para criar as tabelas, políticas e funções necessárias.
+Contas Loja Parceira podem turbinar até 2 anúncios por mês, com duração escolhida de 1, 2 ou 3 dias. A contagem mensal e a expiração são validadas no banco Supabase; somente anúncios aprovados podem ser turbinados. Execute primeiro o `supabase_setup.sql` atualizado para criar as tabelas, políticas e funções necessárias.
 
 ## Painel administrativo
 

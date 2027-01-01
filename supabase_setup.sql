@@ -64,6 +64,7 @@ create table if not exists public.user_profiles (
   banner_url text,
   store_slug text,
   store_name text,
+  store_type text not null default 'store',
   is_blocked boolean not null default false,
   animal_avatar text not null default '🦁'
     check (animal_avatar in ('🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🦁', '🐸', '🐵', '🐢')),
@@ -74,14 +75,18 @@ alter table public.user_profiles
   add column if not exists banner_url text,
   add column if not exists store_slug text,
   add column if not exists store_name text,
+  add column if not exists store_type text not null default 'store',
   add column if not exists is_blocked boolean not null default false;
 
 update public.user_profiles
-set is_blocked = false
-where is_blocked is null;
+set is_blocked = coalesce(is_blocked, false),
+    store_type = coalesce(store_type, 'store')
+where is_blocked is null or store_type is null;
 
 alter table public.user_profiles
   alter column animal_avatar set default '🦁',
+  alter column store_type set default 'store',
+  alter column store_type set not null,
   alter column is_blocked set default false,
   alter column is_blocked set not null;
 
@@ -105,6 +110,16 @@ begin
     alter table public.user_profiles
       add constraint user_profiles_store_slug_format_check
       check (store_slug is null or store_slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$');
+  end if;
+  if not exists (
+    select 1
+    from pg_constraint
+    where conrelid = 'public.user_profiles'::regclass
+      and conname = 'user_profiles_store_type_check'
+  ) then
+    alter table public.user_profiles
+      add constraint user_profiles_store_type_check
+      check (store_type in ('store', 'pharmacy'));
   end if;
 end;
 $$;
@@ -161,8 +176,9 @@ create policy "Users can update their own profile"
   using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()));
 
-create or replace function public.get_public_store_by_slug(p_slug text)
-returns table(store_user_id uuid, store_name text, store_is_blocked boolean)
+drop function if exists public.get_public_store_by_slug(text);
+create function public.get_public_store_by_slug(p_slug text)
+returns table(store_user_id uuid, store_name text, store_is_blocked boolean, store_type text)
 language sql
 stable
 security definer
@@ -171,7 +187,8 @@ as $$
   select
     case when profile.is_blocked then null::uuid else profile.user_id end,
     case when profile.is_blocked then null::text else profile.store_name end,
-    profile.is_blocked
+    profile.is_blocked,
+    case when profile.is_blocked then null::text else profile.store_type end
   from public.user_profiles as profile
   where profile.store_slug = lower(btrim(p_slug))
   limit 1;
@@ -183,12 +200,33 @@ grant execute on function public.get_public_store_by_slug(text) to anon, authent
 create table if not exists public.account_plans (
   user_id uuid primary key references auth.users(id) on delete cascade,
   plan text not null default 'free' check (plan in ('free', 'partner')),
+  ad_limit integer not null default 50,
   partner_expires_at timestamptz,
   updated_at timestamptz not null default now()
 );
 
 alter table public.account_plans
-  add column if not exists partner_expires_at timestamptz;
+  add column if not exists partner_expires_at timestamptz,
+  add column if not exists ad_limit integer not null default 50;
+
+update public.account_plans
+set ad_limit = 50
+where ad_limit not in (0, 50, 150);
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conrelid = 'public.account_plans'::regclass
+      and conname = 'account_plans_ad_limit_check'
+  ) then
+    alter table public.account_plans
+      add constraint account_plans_ad_limit_check
+      check (ad_limit in (0, 50, 150));
+  end if;
+end;
+$$;
 
 create index if not exists account_plans_partner_expires_at_idx
   on public.account_plans (partner_expires_at)
@@ -252,7 +290,6 @@ security definer
 set search_path = public, pg_temp
 as $$
 declare
-  account_plan text;
   account_ad_count bigint;
   account_ad_limit integer;
 begin
@@ -262,12 +299,14 @@ begin
 
   perform pg_advisory_xact_lock(hashtextextended(new.user_id::text, 0));
 
-  select plan into account_plan
+  select ad_limit into account_ad_limit
   from public.account_plans
   where user_id = new.user_id;
 
-  account_plan := coalesce(account_plan, 'free');
-  account_ad_limit := case when account_plan = 'partner' then 50 else 3 end;
+  account_ad_limit := coalesce(account_ad_limit, 50);
+  if account_ad_limit = 0 then
+    return new;
+  end if;
 
   select count(*) into account_ad_count
   from public.ads
@@ -276,10 +315,7 @@ begin
   if account_ad_count >= account_ad_limit then
     raise exception using
       errcode = 'P0001',
-      message = case
-        when account_plan = 'partner' then 'AD_PLAN_LIMIT:partner:50'
-        else 'AD_PLAN_LIMIT:free:3'
-      end;
+      message = 'AD_ACCOUNT_LIMIT:' || account_ad_limit::text;
   end if;
 
   return new;
@@ -455,16 +491,10 @@ set search_path = public, pg_temp
 as $$
 declare
   changed_at timestamptz := now();
-  previous_plan text;
 begin
   if target_plan not in ('free', 'partner') then
     raise exception using errcode = '22023', message = 'O plano solicitado não é válido.';
   end if;
-
-  select plan into previous_plan
-  from public.account_plans
-  where user_id = target_user_id
-  for update;
 
   insert into public.account_plans (user_id, plan, updated_at)
   values (target_user_id, target_plan, changed_at)
@@ -477,22 +507,10 @@ begin
     where user_id = target_user_id
       and expires_at > changed_at;
 
-    if previous_plan = 'partner' then
-      delete from public.featured_ads as featured
-      using public.ads as ad
-      where featured.ad_id = ad.id
-        and ad.user_id = target_user_id;
-
-      delete from public.ads
-      where user_id = target_user_id
-        and id not in (
-          select id
-          from public.ads
-          where user_id = target_user_id
-          order by created_at desc, id desc
-          limit 3
-        );
-    end if;
+    delete from public.featured_ads as featured
+    using public.ads as ad
+    where featured.ad_id = ad.id
+      and ad.user_id = target_user_id;
   end if;
 end;
 $$;

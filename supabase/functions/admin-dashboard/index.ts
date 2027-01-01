@@ -514,11 +514,11 @@ Deno.serve(async (request) => {
         ? body.accountFilter
         : "all";
       const allUsers = await listAllUsers(adminClient);
-      const accountPlanRows: { user_id: string; plan: string; partner_expires_at: string | null }[] = [];
+      const accountPlanRows: { user_id: string; plan: string; partner_expires_at: string | null; ad_limit: number }[] = [];
       for (let offset = 0; ; offset += AUTH_PAGE_SIZE) {
         const { data: plans, error: plansError } = await adminClient
           .from("account_plans")
-          .select("user_id,plan,partner_expires_at")
+          .select("user_id,plan,partner_expires_at,ad_limit")
           .range(offset, offset + AUTH_PAGE_SIZE - 1);
         if (plansError) {
           console.error("Falha ao carregar planos das contas:", plansError);
@@ -566,20 +566,34 @@ Deno.serve(async (request) => {
       });
       const pageUsers = filteredUsers.slice((page - 1) * USER_PAGE_SIZE, page * USER_PAGE_SIZE);
       const sellerNames = new Map<string, string>();
+      const storeTypes = new Map<string, string>();
       if (pageUsers.length > 0) {
-        const { data: ads, error: adsError } = await adminClient
-          .from("ads")
-          .select("user_id,seller")
-          .in("user_id", pageUsers.map((user) => user.id))
-          .order("created_at", { ascending: false });
-        if (adsError) {
-          console.error("Falha ao carregar nomes dos vendedores:", adsError);
+        const [adsResult, profilesResult] = await Promise.all([
+          adminClient
+            .from("ads")
+            .select("user_id,seller")
+            .in("user_id", pageUsers.map((user) => user.id))
+            .order("created_at", { ascending: false }),
+          adminClient
+            .from("user_profiles")
+            .select("user_id,store_type")
+            .in("user_id", pageUsers.map((user) => user.id)),
+        ]);
+        if (adsResult.error) {
+          console.error("Falha ao carregar nomes dos vendedores:", adsResult.error);
           throw new HttpError(500, "Não foi possível carregar os nomes dos usuários.");
         }
-        for (const ad of ads || []) {
+        if (profilesResult.error) {
+          console.error("Falha ao carregar tipos das lojas:", profilesResult.error);
+          throw new HttpError(500, "Não foi possível carregar os tipos das lojas.");
+        }
+        for (const ad of adsResult.data || []) {
           if (ad.user_id && ad.seller?.trim() && !sellerNames.has(ad.user_id)) {
             sellerNames.set(ad.user_id, ad.seller.trim());
           }
+        }
+        for (const profile of profilesResult.data || []) {
+          storeTypes.set(profile.user_id, profile.store_type === "pharmacy" ? "pharmacy" : "store");
         }
       }
       return jsonResponse({
@@ -598,6 +612,10 @@ Deno.serve(async (request) => {
             lastSignInAt: user.last_sign_in_at,
             bannedUntil: user.banned_until,
             plan: accountPlans.get(user.id)?.plan === "partner" ? "partner" : "free",
+            adLimit: [0, 50, 150].includes(accountPlans.get(user.id)?.ad_limit ?? 50)
+              ? accountPlans.get(user.id)?.ad_limit ?? 50
+              : 50,
+            storeType: storeTypes.get(user.id) || "store",
             partnerExpiresAt: accountPlans.get(user.id)?.partner_expires_at || null,
           };
         }),
@@ -1199,6 +1217,25 @@ Deno.serve(async (request) => {
       return jsonResponse({ featured: body.featured });
     }
 
+    if (body.action === "set-ad-limit") {
+      const userId = body.userId;
+      const adLimit = body.adLimit;
+      if (typeof userId !== "string" || !USER_ID_PATTERN.test(userId)) {
+        throw new HttpError(400, "O usuário selecionado não é válido.");
+      }
+      if (![0, 50, 150].includes(adLimit)) {
+        throw new HttpError(400, "Selecione 50, 150 anúncios ou ilimitado.");
+      }
+      const { error } = await adminClient
+        .from("account_plans")
+        .upsert({ user_id: userId, ad_limit: adLimit }, { onConflict: "user_id" });
+      if (error) {
+        console.error("Falha ao atualizar o limite de anúncios:", error);
+        throw new HttpError(500, "Não foi possível atualizar o limite desta conta.");
+      }
+      return jsonResponse({ updated: true, adLimit });
+    }
+
     if (body.action === "set-account-plan") {
       const userId = body.userId;
       if (typeof userId !== "string" || !USER_ID_PATTERN.test(userId)) {
@@ -1235,40 +1272,7 @@ Deno.serve(async (request) => {
         console.error("Falha ao consultar o plano atual da conta:", currentPlanError);
         throw new HttpError(500, "Não foi possível consultar o plano atual da conta.");
       }
-
       const downgradedFromPartner = body.plan === "free" && currentPlan?.plan === "partner";
-      let retainedAds: AdImageRow[] = [];
-      let deletedAds: AdImageRow[] = [];
-      const photosToRemove = new Set<string>();
-
-      if (downgradedFromPartner) {
-        const { data: ads, error: adsError } = await adminClient
-          .from("ads")
-          .select("id,created_at,image_url,image_urls")
-          .eq("user_id", userId)
-          .order("created_at", { ascending: false })
-          .order("id", { ascending: false });
-        if (adsError) {
-          console.error("Falha ao localizar anúncios para o rebaixamento do plano:", adsError);
-          throw new HttpError(500, "Não foi possível preparar a remoção dos anúncios excedentes.");
-        }
-
-        retainedAds = (ads || []).slice(0, 3);
-        deletedAds = (ads || []).slice(3);
-        const retainedPhotoPaths = new Set<string>();
-        for (const ad of retainedAds) {
-          for (const imageUrl of getAdImageUrls(ad)) {
-            const objectPath = getOwnedAdPhotoPath(imageUrl, userId, supabaseUrl);
-            if (objectPath) retainedPhotoPaths.add(objectPath);
-          }
-        }
-        for (const ad of deletedAds) {
-          for (const imageUrl of getAdImageUrls(ad)) {
-            const objectPath = getOwnedAdPhotoPath(imageUrl, userId, supabaseUrl);
-            if (objectPath && !retainedPhotoPaths.has(objectPath)) photosToRemove.add(objectPath);
-          }
-        }
-      }
 
       const { error } = await adminClient.rpc("admin_set_account_plan_with_expiry", {
         target_user_id: userId,
@@ -1280,24 +1284,11 @@ Deno.serve(async (request) => {
         throw new HttpError(500, "Não foi possível atualizar o plano desta conta.");
       }
 
-      let storageCleanupWarning: string | null = null;
-      if (photosToRemove.size > 0) {
-        try {
-          await removeAdPhotoObjects(adminClient, [...photosToRemove]);
-        } catch (cleanupError) {
-          console.error("Plano atualizado, mas algumas fotos dos anúncios removidos não foram apagadas:", cleanupError);
-          storageCleanupWarning = "O plano foi atualizado e os anúncios excedentes foram removidos, mas algumas fotos não puderam ser apagadas.";
-        }
-      }
-
       return jsonResponse({
         updated: true,
         plan: body.plan,
         partnerExpiresAt: body.plan === "partner" ? expiresAt : null,
         downgradedFromPartner,
-        retainedAds: retainedAds.length,
-        deletedAds: deletedAds.length,
-        storageCleanupWarning,
       });
     }
 
@@ -1306,7 +1297,23 @@ Deno.serve(async (request) => {
       throw new HttpError(400, "O usuário selecionado não é válido.");
     }
     if (userId === userData.user.id) {
-      throw new HttpError(400, "Não é permitido suspender ou excluir sua própria conta administrativa.");
+      if (body.action !== "set-store-type") {
+        throw new HttpError(400, "Não é permitido suspender ou excluir sua própria conta administrativa.");
+      }
+    }
+
+    if (body.action === "set-store-type") {
+      if (body.storeType !== "store" && body.storeType !== "pharmacy") {
+        throw new HttpError(400, "Selecione Loja ou Farmácia para esta conta.");
+      }
+      const { error } = await adminClient
+        .from("user_profiles")
+        .upsert({ user_id: userId, store_type: body.storeType }, { onConflict: "user_id" });
+      if (error) {
+        console.error("Falha ao atualizar o tipo da loja:", error);
+        throw new HttpError(500, "Não foi possível atualizar o tipo desta loja.");
+      }
+      return jsonResponse({ updated: true, storeType: body.storeType });
     }
 
     if (body.action === "set-suspension") {
